@@ -150,6 +150,25 @@ export function PartnerPortal({
     setAuthSubmitting(true);
     const normalizedEmail = email.trim().toLowerCase();
 
+    // Instant authentication for demo partners and locally registered partners
+    if (authMode === 'login') {
+      let storedLocal: { password: string; user: PartnerUser }[] = [];
+      try {
+        storedLocal = JSON.parse(localStorage.getItem('locus_local_partners') || '[]');
+      } catch {
+        storedLocal = [];
+      }
+      const matched = [...DEMO_PARTNERS, ...storedLocal].find(
+        (entry) =>
+          entry.user.email.toLowerCase() === normalizedEmail && entry.password === password,
+      );
+      if (matched) {
+        onAuthenticated(`local:${matched.user.id}`, matched.user);
+        setAuthSubmitting(false);
+        return;
+      }
+    }
+
     try {
       const endpoint = authMode === 'login' ? '/api/partner/login' : '/api/partner/register';
       const payload =
@@ -227,6 +246,8 @@ export function PartnerPortal({
     setAuthServerError('');
     setEmail('admin@msrit.locus.edu');
     setPassword('Partner@2026');
+    const demo = DEMO_PARTNERS[0];
+    onAuthenticated(`local:${demo.user.id}`, demo.user);
   };
 
   const handleAuditAction = async (propertyId: string, auditStatus: AuditStatus) => {
@@ -489,9 +510,10 @@ export function PartnerPortal({
                 <button
                   type="button"
                   onClick={handleFillDemoPartner}
-                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-[#36338B] hover:bg-[#36338B]/5 cursor-pointer"
+                  className="rounded-lg border border-slate-200 bg-[#36338B]/5 px-3 py-1.5 text-xs font-semibold text-[#36338B] hover:bg-[#36338B]/10 transition-colors cursor-pointer"
+                  title="Click to automatically sign in with demo admin credentials"
                 >
-                  Use Demo Admin Credentials
+                  ⚡ Quick Demo Admin Login
                 </button>
               </div>
 

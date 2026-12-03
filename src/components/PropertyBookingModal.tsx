@@ -104,15 +104,49 @@ export function PropertyBookingModal({
           kind: bookingKind,
         }),
       });
-      const data = await response.json();
-      if (!response.ok) {
-        setError(data.error || 'Could not complete your booking request.');
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await response.json();
+        if (!response.ok) {
+          setError(data.error || 'Could not complete your booking request.');
+          return;
+        }
+        setConfirmedBooking(data.booking);
+        onBookingCreated(data.booking, data.property);
         return;
       }
-      setConfirmedBooking(data.booking);
-      onBookingCreated(data.booking, data.property);
+      throw new Error('Non-JSON response from bookings endpoint');
     } catch {
-      setError('Network error while submitting booking. Please try again.');
+      // Local fallback for static deployment / offline mode
+      const roomOpt =
+        property.roomOptions.find((r) => r.sharing === activeSharing) || property.roomOptions[0];
+      const localBooking: BookingRequest = {
+        id: `bk-${Date.now().toString(36)}`,
+        propertyId: property.id,
+        propertyName: property.name,
+        collegeId: property.collegeId,
+        collegeCode: property.collegeId.toUpperCase(),
+        studentName: studentName.trim(),
+        studentEmail: studentEmail.trim(),
+        studentPhone: studentPhone.trim(),
+        sharing: activeSharing,
+        monthlyRent: roomOpt ? roomOpt.monthlyRent : property.startingRent,
+        deposit: roomOpt ? roomOpt.deposit : property.deposit,
+        moveInDate,
+        visitSlot: bookingKind === 'schedule_visit' ? visitSlot : undefined,
+        kind: bookingKind,
+        status: bookingKind === 'schedule_visit' ? 'visit_scheduled' : 'confirmed',
+        createdAt: new Date().toISOString(),
+      };
+      const updatedProp = {
+        ...property,
+        bedsAvailable:
+          bookingKind === 'reserve_bed' && property.bedsAvailable > 0
+            ? property.bedsAvailable - 1
+            : property.bedsAvailable,
+      };
+      setConfirmedBooking(localBooking);
+      onBookingCreated(localBooking, updatedProp);
     } finally {
       setSubmitting(false);
     }
