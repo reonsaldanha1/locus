@@ -14,7 +14,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useLayoutEffect, useMemo, useState, type FormEvent } from 'react';
 import { COLLEGES, VERIFICATION_TIER_LABELS } from '../data/locusData';
 import type {
   AuditStatus,
@@ -28,6 +28,7 @@ import {
   formatINR,
   validatePartnerCredentials,
 } from '../utils/housingLogic';
+import { resetScrollToTop } from '../utils/scrollToTop';
 
 interface PartnerPortalProps {
   partner: PartnerUser | null;
@@ -74,6 +75,10 @@ export function PartnerPortal({
   const [tabFilter, setTabFilter] = useState<PropertyTabFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [addModalOpen, setAddModalOpen] = useState(false);
+
+  useLayoutEffect(() => {
+    resetScrollToTop();
+  }, [partner?.id, activeSection]);
 
   // Add property form state
   const [newPropName, setNewPropName] = useState('');

@@ -8,7 +8,7 @@ import {
   Search,
   SlidersHorizontal,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import { AMENITY_LABELS } from '../data/locusData';
 import type {
   AmenityKey,
@@ -17,6 +17,7 @@ import type {
   PGProperty,
 } from '../types/locus';
 import { filterAndSortProperties, formatINR } from '../utils/housingLogic';
+import { resetScrollToTop } from '../utils/scrollToTop';
 import { FilterDrawer } from './FilterDrawer';
 import { InteractiveCampusMap } from './InteractiveCampusMap';
 import { PropertyCard } from './PropertyCard';
@@ -58,6 +59,10 @@ export function Step3Discovery({
   const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
   const [savedOnly, setSavedOnly] = useState(false);
+
+  useLayoutEffect(() => {
+    resetScrollToTop();
+  }, [mobileView]);
 
   const filteredProperties = useMemo(() => {
     const base = filterAndSortProperties(properties, college.id, preferences);

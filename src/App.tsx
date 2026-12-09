@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { ComparisonModal } from './components/ComparisonModal';
 import { MyBookingsView } from './components/MyBookingsView';
 import { Navbar, type StudentNavTab } from './components/Navbar';
@@ -16,6 +16,7 @@ import type {
   StudentProfile,
 } from './types/locus';
 import { computeBudgetMaxRent, createDefaultFilters } from './utils/housingLogic';
+import { resetScrollToTop } from './utils/scrollToTop';
 
 const INITIAL_PROFILE: StudentProfile = {
   fullName: '',
@@ -141,18 +142,28 @@ export default function App() {
     }
   }, [savedIds]);
 
-  // Sync hash navigation for Partner Portal
+  // Sync hash/history navigation for Partner Portal and reset scroll
   useEffect(() => {
-    const onHashChange = () => {
-      if (window.location.hash.startsWith('#/partner')) {
+    const onRouteChange = () => {
+      if (window.location.hash.startsWith('#/partner') || window.location.pathname.startsWith('/partner')) {
         setPortalMode('partner');
       } else {
         setPortalMode('student');
       }
+      resetScrollToTop();
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', onRouteChange);
+    window.addEventListener('popstate', onRouteChange);
+    return () => {
+      window.removeEventListener('hashchange', onRouteChange);
+      window.removeEventListener('popstate', onRouteChange);
+    };
   }, []);
+
+  // Reset scroll to top instantly whenever the active portal mode or view tab changes
+  useLayoutEffect(() => {
+    resetScrollToTop();
+  }, [portalMode, activeTab]);
 
   // Load initial properties, bookings, and verify stored partner token
   useEffect(() => {
@@ -220,11 +231,13 @@ export default function App() {
   const openPartnerPortal = () => {
     window.location.hash = '#/partner';
     setPortalMode('partner');
+    resetScrollToTop();
   };
 
   const exitPartnerPortal = () => {
     window.location.hash = '#/';
     setPortalMode('student');
+    resetScrollToTop();
   };
 
   const handleToggleSave = (id: string) => {
