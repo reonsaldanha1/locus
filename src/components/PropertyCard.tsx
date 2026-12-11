@@ -11,11 +11,18 @@ import {
 import { useState } from 'react';
 import { AMENITY_LABELS, VERIFICATION_TIER_LABELS } from '../data/locusData';
 import type { PGProperty, SharingType } from '../types/locus';
-import { formatINR, getRentForSharing, type ProfileMatchResult } from '../utils/housingLogic';
+import {
+  formatDistanceLabel,
+  formatINR,
+  getRentForSharing,
+  type ProfileMatchResult,
+} from '../utils/housingLogic';
 
 interface PropertyCardProps {
   property: PGProperty;
   profileMatch?: ProfileMatchResult;
+  distanceOverrideMeters?: number;
+  distanceContextLabel?: string;
   isSelectedOnMap: boolean;
   isSaved: boolean;
   isCompared: boolean;
@@ -30,6 +37,8 @@ interface PropertyCardProps {
 export function PropertyCard({
   property,
   profileMatch,
+  distanceOverrideMeters,
+  distanceContextLabel,
   isSelectedOnMap,
   isSaved,
   isCompared,
@@ -125,7 +134,9 @@ export function PropertyCard({
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-slate-400">
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-3 w-3 text-slate-400 dark:text-slate-500" aria-hidden="true" />
-                {property.distanceMeters}m from {property.gateLabel}
+                {typeof distanceOverrideMeters === 'number'
+                  ? `${formatDistanceLabel(distanceOverrideMeters)} from ${distanceContextLabel || 'your location'}`
+                  : `${property.distanceMeters}m from ${property.gateLabel}`}
               </span>
               <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
                 ·

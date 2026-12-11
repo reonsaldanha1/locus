@@ -9,6 +9,7 @@ import {
   createDefaultFilters,
   filterAndSortProperties,
   generateRoomsForProperty,
+  getPropertyDistanceMeters,
   validatePartnerCredentials,
   validateStep1Profile,
 } from './housingLogic';
@@ -241,4 +242,40 @@ test('generateRoomsForProperty enforces realistic room capacity across all seed 
       }
     }
   }
+});
+
+test('filterAndSortProperties sorts PGs nearest to worker userLocation across all hubs', () => {
+  const workerProfile = {
+    fullName: 'Rohan',
+    email: '',
+    phone: '',
+    role: 'Worker' as const,
+    course: '',
+    gender: 'Male' as const,
+    lookingFor: ['PG' as const],
+    bothOrAny: false,
+    expectedMoveIn: '2026-12-01',
+    targetBudget: '₹15,000 – ₹22,000/mo' as const,
+  };
+  const koramangalaLocation = {
+    lat: 12.9344,
+    lng: 77.6062,
+    label: 'Koramangala / SG Palya',
+    source: 'preset' as const,
+  };
+  const prefs = { ...createDefaultFilters(30000), sortBy: 'nearest' as const };
+  const nearest = filterAndSortProperties(
+    SEED_PROPERTIES,
+    'msrit',
+    prefs,
+    false,
+    workerProfile,
+    koramangalaLocation,
+  );
+  assert.ok(nearest.length > 0);
+  assert.equal(nearest[0].id, 'pg-christ-sgpalya-hub');
+  assert.ok(
+    getPropertyDistanceMeters(nearest[0], koramangalaLocation) <=
+      getPropertyDistanceMeters(nearest[1], koramangalaLocation),
+  );
 });

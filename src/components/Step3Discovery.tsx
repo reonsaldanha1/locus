@@ -17,11 +17,13 @@ import type {
   FilterPreferences,
   PGProperty,
   StudentProfile,
+  UserLocation,
 } from '../types/locus';
 import {
   computeProfileMatch,
   filterAndSortProperties,
   formatINR,
+  getPropertyDistanceMeters,
 } from '../utils/housingLogic';
 import { resetScrollToTop } from '../utils/scrollToTop';
 import { FilterDrawer } from './FilterDrawer';
@@ -31,6 +33,7 @@ import { PropertyCard } from './PropertyCard';
 interface Step3DiscoveryProps {
   college: College;
   studentProfile: StudentProfile;
+  userLocation?: UserLocation | null;
   properties: PGProperty[];
   loading: boolean;
   preferences: FilterPreferences;
@@ -50,6 +53,7 @@ const QUICK_AMENITIES: AmenityKey[] = ['wifi', 'biometric', 'laundry', 'ac'];
 export function Step3Discovery({
   college,
   studentProfile,
+  userLocation,
   properties,
   loading,
   preferences,
@@ -72,6 +76,8 @@ export function Step3Discovery({
     resetScrollToTop();
   }, [mobileView]);
 
+  const isWorkerLocationMode = studentProfile.role === 'Worker' && Boolean(userLocation);
+
   const filteredProperties = useMemo(() => {
     const base = filterAndSortProperties(
       properties,
@@ -79,12 +85,13 @@ export function Step3Discovery({
       preferences,
       false,
       studentProfile,
+      isWorkerLocationMode ? userLocation : null,
     );
     if (savedOnly) {
       return base.filter((p) => savedIds.includes(p.id));
     }
     return base;
-  }, [properties, college.id, preferences, savedOnly, savedIds, studentProfile]);
+  }, [properties, college.id, preferences, savedOnly, savedIds, studentProfile, isWorkerLocationMode, userLocation]);
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
@@ -121,12 +128,12 @@ export function Step3Discovery({
                 className="inline-flex items-center gap-1 font-semibold text-[#36338B] dark:text-indigo-400 hover:underline cursor-pointer"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                Change College
+                {isWorkerLocationMode ? 'Change Location' : 'Change College'}
               </button>
               <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
                 ·
               </span>
-              <span>{college.area}</span>
+              <span>{isWorkerLocationMode ? 'All Bengaluru Hubs' : college.area}</span>
               <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
                 ·
               </span>
@@ -135,7 +142,9 @@ export function Step3Discovery({
               </span>
             </div>
             <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
-              Stays near {college.shortName}
+              {isWorkerLocationMode
+                ? `Stays nearest to ${userLocation?.label || 'Your Location'}`
+                : `Stays near ${college.shortName}`}
             </h1>
           </div>
 
@@ -246,6 +255,12 @@ export function Step3Discovery({
             <option value="any">Any Distance</option>
             <option value="500">≤ 500m (5 min walk)</option>
             <option value="1000">≤ 1 km walk</option>
+            {isWorkerLocationMode && (
+              <>
+                <option value="2000">≤ 2 km</option>
+                <option value="5000">≤ 5 km</option>
+              </>
+            )}
           </select>
 
           {/* Quick Amenity Buttons */}
@@ -356,6 +371,10 @@ export function Step3Discovery({
                 key={pg.id}
                 property={pg}
                 profileMatch={computeProfileMatch(pg, studentProfile)}
+                distanceOverrideMeters={
+                  isWorkerLocationMode ? getPropertyDistanceMeters(pg, userLocation) : undefined
+                }
+                distanceContextLabel={isWorkerLocationMode ? 'your location' : undefined}
                 isSelectedOnMap={selectedPropertyId === pg.id}
                 isSaved={savedIds.includes(pg.id)}
                 isCompared={compareIds.includes(pg.id)}

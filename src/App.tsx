@@ -6,6 +6,7 @@ import { PartnerPortal } from './components/PartnerPortal';
 import { PropertyBookingModal } from './components/PropertyBookingModal';
 import { Step1Profile } from './components/Step1Profile';
 import { Step2College } from './components/Step2College';
+import { Step2WorkerLocation } from './components/Step2WorkerLocation';
 import { Step3Discovery } from './components/Step3Discovery';
 import { COLLEGES, SEED_PROPERTIES } from './data/locusData';
 import type {
@@ -14,6 +15,7 @@ import type {
   PartnerUser,
   PGProperty,
   StudentProfile,
+  UserLocation,
 } from './types/locus';
 import { computeBudgetMaxRent, createDefaultFilters } from './utils/housingLogic';
 import { resetScrollToTop } from './utils/scrollToTop';
@@ -71,6 +73,15 @@ export default function App() {
       return localStorage.getItem('locus_selected_college') || 'msrit';
     } catch {
       return 'msrit';
+    }
+  });
+
+  const [userLocation, setUserLocation] = useState<UserLocation | null>(() => {
+    try {
+      const raw = localStorage.getItem('locus_user_location');
+      return raw ? (JSON.parse(raw) as UserLocation) : null;
+    } catch {
+      return null;
     }
   });
 
@@ -149,6 +160,16 @@ export default function App() {
       // ignore
     }
   }, [selectedCollegeId]);
+
+  useEffect(() => {
+    try {
+      if (userLocation) {
+        localStorage.setItem('locus_user_location', JSON.stringify(userLocation));
+      }
+    } catch {
+      // ignore
+    }
+  }, [userLocation]);
 
   useEffect(() => {
     try {
@@ -338,6 +359,8 @@ export default function App() {
         onNavigate={setActiveTab}
         onOpenPartnerPortal={openPartnerPortal}
         selectedCollegeCode={selectedCollege.code}
+        role={studentProfile.role}
+        locationLabel={userLocation?.label}
         bookingsCount={bookings.filter((b) => b.status !== 'cancelled').length}
         compareCount={compareIds.length}
         onOpenCompare={() => setCompareModalOpen(true)}
@@ -360,23 +383,41 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'step2' && (
-          <Step2College
-            selectedCollegeId={selectedCollegeId}
-            onSelectCollege={(id) => {
-              setSelectedCollegeId(id);
-              setPreferences((prev) => ({ ...prev, gateId: 'all' }));
-            }}
-            onBack={() => setActiveTab('step1')}
-            onContinue={() => setActiveTab('discover')}
-          />
-        )}
+        {(activeTab === 'step2' ||
+          (activeTab === 'discover' && studentProfile.role === 'Worker' && !userLocation)) &&
+          (studentProfile.role === 'Worker' ? (
+            <Step2WorkerLocation
+              userLocation={userLocation}
+              onSelectLocation={(loc) => {
+                setUserLocation(loc);
+                setPreferences((prev) => ({
+                  ...prev,
+                  gateId: 'all',
+                  sortBy: 'nearest',
+                }));
+              }}
+              onBack={() => setActiveTab('step1')}
+              onContinue={() => setActiveTab('discover')}
+            />
+          ) : (
+            <Step2College
+              selectedCollegeId={selectedCollegeId}
+              onSelectCollege={(id) => {
+                setSelectedCollegeId(id);
+                setPreferences((prev) => ({ ...prev, gateId: 'all' }));
+              }}
+              onBack={() => setActiveTab('step1')}
+              onContinue={() => setActiveTab('discover')}
+            />
+          ))}
 
-        {activeTab === 'discover' && (
-          <Step3Discovery
-            college={selectedCollege}
-            studentProfile={studentProfile}
-            properties={properties}
+        {activeTab === 'discover' &&
+          !(studentProfile.role === 'Worker' && !userLocation) && (
+            <Step3Discovery
+              college={selectedCollege}
+              studentProfile={studentProfile}
+              userLocation={userLocation}
+              properties={properties}
             loading={propertiesLoading}
             preferences={preferences}
             onChangePreferences={setPreferences}

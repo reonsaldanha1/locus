@@ -919,11 +919,36 @@ const RESIDENT_PROFILES_BY_ID: Record<string, ResidentBreakdown> = {
   },
 };
 
-export const SEED_PROPERTIES: PGProperty[] = RAW_SEED_PROPERTIES.map((pg) => ({
-  ...pg,
-  residents: RESIDENT_PROFILES_BY_ID[pg.id] ?? {
-    students: 30,
-    workers: 10,
-    courses: { CSE: 10, 'CSE (AIML)': 6, ECE: 6, MBA: 4 },
-  },
-}));
+export const COLLEGE_COORDS: Record<string, { lat: number; lng: number }> = {
+  msrit: { lat: 13.0306, lng: 77.5649 },
+  iisc: { lat: 13.0219, lng: 77.5671 },
+  rvce: { lat: 12.9237, lng: 77.4987 },
+  bmsce: { lat: 12.9410, lng: 77.5655 },
+  pesu: { lat: 12.9345, lng: 77.5345 },
+  bit: { lat: 12.9538, lng: 77.5740 },
+  dsce: { lat: 12.9092, lng: 77.5666 },
+  christ: { lat: 12.9344, lng: 77.6062 },
+};
+
+export const BENGALURU_WORKER_HUBS: { id: string; label: string; area: string; lat: number; lng: number }[] = [
+  { id: 'mathikere', label: 'Mathikere / Yeshwantpur', area: 'North-West Tech & Metro Hub', lat: 13.0306, lng: 77.5649 },
+  { id: 'malleshwaram', label: 'Malleshwaram / Sadashivanagar', area: 'Central-North Residential Hub', lat: 13.0219, lng: 77.5671 },
+  { id: 'koramangala', label: 'Koramangala / SG Palya', area: 'South-East Startup & Tech Corridor', lat: 12.9344, lng: 77.6062 },
+  { id: 'banashankari', label: 'Banashankari / Outer Ring Rd', area: 'South ORR Tech Hub', lat: 12.9345, lng: 77.5345 },
+  { id: 'basavanagudi', label: 'Basavanagudi / KR Road', area: 'Central-South Metro Hub', lat: 12.9410, lng: 77.5655 },
+  { id: 'kengeri', label: 'Kengeri / Mysore Road', area: 'West Purple Line Metro Hub', lat: 12.9237, lng: 77.4987 },
+];
+
+export const SEED_PROPERTIES: PGProperty[] = RAW_SEED_PROPERTIES.map((pg) => {
+  const base = COLLEGE_COORDS[pg.collegeId] ?? COLLEGE_COORDS.msrit;
+  return {
+    ...pg,
+    lat: Number((base.lat - pg.mapCoords.y * 0.00018).toFixed(5)),
+    lng: Number((base.lng + pg.mapCoords.x * 0.00018).toFixed(5)),
+    residents: RESIDENT_PROFILES_BY_ID[pg.id] ?? {
+      students: 30,
+      workers: 10,
+      courses: { CSE: 10, 'CSE (AIML)': 6, ECE: 6, MBA: 4 },
+    },
+  };
+});

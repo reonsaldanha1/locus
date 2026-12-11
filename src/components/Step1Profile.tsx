@@ -145,8 +145,10 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
   return (
     <section className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-        <span>Step 1 of 2 · Student Profile</span>
-        <span>Personalized Campus Match · Zero Brokerage</span>
+        <span>
+          Step 1 of 2 · {(profile.role ?? 'Student') === 'Worker' ? 'Worker Profile' : 'Student Profile'}
+        </span>
+        <span>Personalized Match · Zero Brokerage</span>
       </div>
 
       <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-white/10 dark:bg-[#0a0a0f] lg:grid-cols-12 lg:items-stretch">
@@ -479,7 +481,11 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                 type="submit"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#36338B] px-6 text-sm font-semibold text-white hover:bg-[#29266E] dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B] focus-visible:ring-offset-2"
               >
-                <span>Continue to College Selection</span>
+                <span>
+                  {(profile.role ?? 'Student') === 'Worker'
+                    ? 'Continue to Location Access'
+                    : 'Continue to College Selection'}
+                </span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>

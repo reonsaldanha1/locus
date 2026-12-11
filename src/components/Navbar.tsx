@@ -1,5 +1,6 @@
 import { Building2, Compass, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react';
 import { useState } from 'react';
+import type { OccupantRole } from '../types/locus';
 
 export type StudentNavTab = 'step1' | 'step2' | 'discover' | 'bookings';
 
@@ -8,6 +9,8 @@ interface NavbarProps {
   onNavigate: (tab: StudentNavTab) => void;
   onOpenPartnerPortal: () => void;
   selectedCollegeCode?: string;
+  role?: OccupantRole;
+  locationLabel?: string;
   bookingsCount: number;
   compareCount: number;
   onOpenCompare: () => void;
@@ -20,6 +23,8 @@ export function Navbar({
   onNavigate,
   onOpenPartnerPortal,
   selectedCollegeCode,
+  role = 'Student',
+  locationLabel,
   bookingsCount,
   theme,
   onToggleTheme,
@@ -28,10 +33,17 @@ export function Navbar({
 
   const navItems: { id: StudentNavTab; label: string }[] = [
     { id: 'step1', label: 'Profile' },
-    { id: 'step2', label: 'Select College' },
+    { id: 'step2', label: role === 'Worker' ? 'Your Location' : 'Select College' },
     {
       id: 'discover',
-      label: selectedCollegeCode ? `PGs · ${selectedCollegeCode}` : 'Find PGs',
+      label:
+        role === 'Worker'
+          ? locationLabel
+            ? 'PGs · Near You'
+            : 'Find PGs'
+          : selectedCollegeCode
+            ? `PGs · ${selectedCollegeCode}`
+            : 'Find PGs',
     },
     {
       id: 'bookings',

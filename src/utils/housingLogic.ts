@@ -5,6 +5,7 @@ import type {
   RoomUnit,
   SharingType,
   StudentProfile,
+  UserLocation,
 } from '../types/locus';
 
 export function computeBudgetMaxRent(budget: BudgetTier): number {
@@ -43,17 +44,53 @@ export function getRentForSharing(property: PGProperty, sharing: SharingType | '
   return match ? match.monthlyRent : property.startingRent;
 }
 
+export function computeHaversineMeters(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number,
+): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const R = 6371000;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c);
+}
+
+export function getPropertyDistanceMeters(
+  property: PGProperty,
+  userLocation?: UserLocation | null,
+): number {
+  if (userLocation && typeof property.lat === 'number' && typeof property.lng === 'number') {
+    return computeHaversineMeters(userLocation.lat, userLocation.lng, property.lat, property.lng);
+  }
+  return property.distanceMeters;
+}
+
+export function formatDistanceLabel(meters: number): string {
+  if (meters >= 1000) {
+    return `${(meters / 1000).toFixed(1)} km`;
+  }
+  return `${meters}m`;
+}
+
 export function filterAndSortProperties(
   properties: PGProperty[],
   collegeId: string,
   preferences: FilterPreferences,
   includePending = false,
   profile?: StudentProfile,
+  userLocation?: UserLocation | null,
 ): PGProperty[] {
   const query = preferences.searchQuery.trim().toLowerCase();
+  const isWorkerLocationMode = profile?.role === 'Worker' && Boolean(userLocation);
 
   const filtered = properties.filter((pg) => {
-    if (pg.collegeId !== collegeId) return false;
+    if (!isWorkerLocationMode && pg.collegeId !== collegeId) return false;
     if (!includePending && pg.auditStatus !== 'verified') return false;
 
     if (query) {
@@ -72,13 +109,14 @@ export function filterAndSortProperties(
       if (pg.genderPolicy !== 'Co-Ed') return false;
     }
 
-    if (preferences.gateId !== 'all' && pg.gateId !== preferences.gateId) {
+    if (!isWorkerLocationMode && preferences.gateId !== 'all' && pg.gateId !== preferences.gateId) {
       return false;
     }
 
+    const effectiveDistance = getPropertyDistanceMeters(pg, isWorkerLocationMode ? userLocation : null);
     if (
       preferences.maxDistanceMeters !== null &&
-      pg.distanceMeters > preferences.maxDistanceMeters
+      effectiveDistance > preferences.maxDistanceMeters
     ) {
       return false;
     }
@@ -109,7 +147,10 @@ export function filterAndSortProperties(
   const sorted = [...filtered].sort((a, b) => {
     switch (preferences.sortBy) {
       case 'nearest':
-        return a.distanceMeters - b.distanceMeters;
+        return (
+          getPropertyDistanceMeters(a, isWorkerLocationMode ? userLocation : null) -
+          getPropertyDistanceMeters(b, isWorkerLocationMode ? userLocation : null)
+        );
       case 'price_asc':
         return (
           getRentForSharing(a, preferences.sharing) -
@@ -125,7 +166,12 @@ export function filterAndSortProperties(
       case 'audit_score':
         return b.auditScore - a.auditScore;
       case 'profile_match': {
-        if (!profile) return a.distanceMeters - b.distanceMeters;
+        if (!profile) {
+          return (
+            getPropertyDistanceMeters(a, isWorkerLocationMode ? userLocation : null) -
+            getPropertyDistanceMeters(b, isWorkerLocationMode ? userLocation : null)
+          );
+        }
         const matchB = computeProfileMatch(b, profile);
         const matchA = computeProfileMatch(a, profile);
         if (matchB.matchScore !== matchA.matchScore) {

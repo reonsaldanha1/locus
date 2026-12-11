@@ -1,4 +1,11 @@
 export type OccupantRole = 'Student' | 'Worker';
+
+export interface UserLocation {
+  lat: number;
+  lng: number;
+  label: string;
+  source: 'geolocation' | 'preset';
+}
 export type GenderOption = 'Male' | 'Female' | 'Other';
 export type AccommodationInterest = 'PG' | 'Hostel' | 'Shared Flat';
 export type BudgetTier =
@@ -43,6 +50,8 @@ export interface College {
   transitLabel: string;
   streets: string[];
   gates: CollegeGate[];
+  lat?: number;
+  lng?: number;
 }
 
 export type VerificationTier =
@@ -128,6 +137,8 @@ export interface PGProperty {
   partnerEmail: string;
   submittedAt: string;
   residents?: ResidentBreakdown;
+  lat?: number;
+  lng?: number;
 }
 
 export type SortOption = 'nearest' | 'price_asc' | 'price_desc' | 'rating' | 'audit_score' | 'profile_match';
