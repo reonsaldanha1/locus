@@ -24,8 +24,10 @@ const COURSE_GROUPS: { group: string; courses: string[] }[] = [
     group: 'Engineering & Technology',
     courses: [
       'B.E. / B.Tech — Computer Science & Engineering',
+      'B.E. / B.Tech — CSE (AIML)',
+      'B.E. / B.Tech — AIML (Artificial Intelligence & Machine Learning)',
       'B.E. / B.Tech — Information Science / IT',
-      'B.E. / B.Tech — AI & Machine Learning / Data Science',
+      'B.E. / B.Tech — AI & Data Science',
       'B.E. / B.Tech — Electronics & Communication (ECE)',
       'B.E. / B.Tech — Electrical & Electronics (EEE)',
       'B.E. / B.Tech — Mechanical Engineering',
