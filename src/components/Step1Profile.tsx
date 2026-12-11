@@ -1,9 +1,10 @@
-import { ArrowRight, Check, Lock, Radar, ShieldCheck, Wallet } from 'lucide-react';
+import { ArrowRight, Briefcase, Check, GraduationCap, Lock, Radar, ShieldCheck, Wallet } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import type {
   AccommodationInterest,
   BudgetTier,
   GenderOption,
+  OccupantRole,
   StudentProfile,
 } from '../types/locus';
 import { validateStep1Profile } from '../utils/housingLogic';
@@ -14,6 +15,73 @@ interface Step1ProfileProps {
   onContinue: () => void;
 }
 
+const OCCUPANT_ROLES: { id: OccupantRole; label: string }[] = [
+  { id: 'Student', label: 'Student' },
+  { id: 'Worker', label: 'Worker' },
+];
+const COURSE_GROUPS: { group: string; courses: string[] }[] = [
+  {
+    group: 'Engineering & Technology',
+    courses: [
+      'B.E. / B.Tech — Computer Science & Engineering',
+      'B.E. / B.Tech — Information Science / IT',
+      'B.E. / B.Tech — AI & Machine Learning / Data Science',
+      'B.E. / B.Tech — Electronics & Communication (ECE)',
+      'B.E. / B.Tech — Electrical & Electronics (EEE)',
+      'B.E. / B.Tech — Mechanical Engineering',
+      'B.E. / B.Tech — Civil Engineering',
+      'B.E. / B.Tech — Aerospace / Biotechnology / Chemical',
+      'M.Tech / M.E.',
+    ],
+  },
+  {
+    group: 'Computer Applications & Science',
+    courses: [
+      'BCA (Bachelor of Computer Applications)',
+      'MCA (Master of Computer Applications)',
+      'B.Sc (Computer Science / IT / Data Science)',
+      'B.Sc (Physics / Chemistry / Mathematics / Life Sciences)',
+      'M.Sc',
+    ],
+  },
+  {
+    group: 'Management, Commerce & Finance',
+    courses: [
+      'BBA (Bachelor of Business Administration)',
+      'MBA / PGDM',
+      'B.Com (General / Honours / Accounting & Finance)',
+      'M.Com',
+      'CA / CS / CMA',
+    ],
+  },
+  {
+    group: 'Architecture, Design & Law',
+    courses: [
+      'B.Arch',
+      'B.Des / M.Des',
+      'BA LLB / BBA LLB / LLB',
+      'LLM',
+    ],
+  },
+  {
+    group: 'Medical, Pharmacy & Health Sciences',
+    courses: [
+      'MBBS / BDS',
+      'B.Pharm / M.Pharm / Pharm.D',
+      'B.Sc Nursing / Physiotherapy (BPT) / Allied Health',
+    ],
+  },
+  {
+    group: 'Arts, Humanities, Research & Others',
+    courses: [
+      'B.A. / M.A.',
+      'Ph.D. / Research Scholar',
+      'Diploma / Polytechnic',
+      'Coaching / Competitive Exams (UPSC, GATE, NEET, JEE)',
+      'Other / Working Professional',
+    ],
+  },
+];
 const GENDERS: GenderOption[] = ['Male', 'Female', 'Other'];
 const ACCOMMODATION_OPTIONS: { id: AccommodationInterest; label: string }[] = [
   { id: 'PG', label: 'PG (Paying Guest)' },
@@ -62,6 +130,8 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
       fullName: 'Aarav Nair',
       email: 'aarav.nair@student.edu',
       phone: '+91 98450 11223',
+      role: 'Student',
+      course: 'B.E. / B.Tech — Computer Science & Engineering',
       gender: 'Male',
       lookingFor: ['PG', 'Hostel'],
       bothOrAny: true,
@@ -215,6 +285,62 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                   placeholder="+91 98450 00000"
                   className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20"
                 />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <span className="block text-sm font-semibold text-slate-800">
+                  I am a <span className="text-rose-600">*</span>
+                </span>
+                <div className="mt-1.5 grid grid-cols-2 gap-2.5">
+                  {OCCUPANT_ROLES.map((r) => {
+                    const selected = (profile.role ?? 'Student') === r.id;
+                    const Icon = r.id === 'Student' ? GraduationCap : Briefcase;
+                    return (
+                      <button
+                        key={r.id}
+                        type="button"
+                        onClick={() => onChange({ ...profile, role: r.id })}
+                        aria-pressed={selected}
+                        className={`flex h-11 items-center justify-center gap-2 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
+                          selected
+                            ? 'border-[#36338B] bg-[#36338B] text-white'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                        <span>{r.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="student-course" className="block text-sm font-semibold text-slate-800">
+                  Course / Program{' '}
+                  {(profile.role ?? 'Student') === 'Worker' && (
+                    <span className="text-xs font-normal text-slate-500">(Optional)</span>
+                  )}
+                </label>
+                <select
+                  id="student-course"
+                  value={profile.course ?? ''}
+                  onChange={(e) => onChange({ ...profile, course: e.target.value })}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20"
+                >
+                  <option value="">Select your course...</option>
+                  {COURSE_GROUPS.map((group) => (
+                    <optgroup key={group.group} label={group.group}>
+                      {group.courses.map((course) => (
+                        <option key={course} value={course}>
+                          {course}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
               </div>
             </div>
 

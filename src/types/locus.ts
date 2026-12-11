@@ -1,3 +1,4 @@
+export type OccupantRole = 'Student' | 'Worker';
 export type GenderOption = 'Male' | 'Female' | 'Other';
 export type AccommodationInterest = 'PG' | 'Hostel' | 'Shared Flat';
 export type BudgetTier =
@@ -10,6 +11,8 @@ export interface StudentProfile {
   fullName: string;
   email: string;
   phone: string;
+  role?: OccupantRole;
+  course?: string;
   gender: GenderOption;
   lookingFor: AccommodationInterest[];
   bothOrAny: boolean;

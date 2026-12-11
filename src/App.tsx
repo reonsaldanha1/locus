@@ -22,6 +22,8 @@ const INITIAL_PROFILE: StudentProfile = {
   fullName: '',
   email: '',
   phone: '',
+  role: 'Student',
+  course: '',
   gender: 'Male',
   lookingFor: ['PG', 'Hostel'],
   bothOrAny: true,
