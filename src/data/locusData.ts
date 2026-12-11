@@ -943,6 +943,7 @@ export const SEED_PROPERTIES: PGProperty[] = RAW_SEED_PROPERTIES.map((pg) => {
   const base = COLLEGE_COORDS[pg.collegeId] ?? COLLEGE_COORDS.msrit;
   return {
     ...pg,
+    imageUrl: `/images/${pg.id}.jpg`,
     lat: Number((base.lat - pg.mapCoords.y * 0.00018).toFixed(5)),
     lng: Number((base.lng + pg.mapCoords.x * 0.00018).toFixed(5)),
     residents: RESIDENT_PROFILES_BY_ID[pg.id] ?? {
