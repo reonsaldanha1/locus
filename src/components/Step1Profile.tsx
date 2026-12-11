@@ -144,12 +144,12 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
 
   return (
     <section className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
         <span>Step 1 of 2 · Student Profile</span>
         <span>Personalized Campus Match · Zero Brokerage</span>
       </div>
 
-      <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm lg:grid-cols-12 lg:items-stretch">
+      <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-white/10 dark:bg-[#0a0a0f] lg:grid-cols-12 lg:items-stretch">
         {/* Left Brand Showcase Panel (Deep LOCUS Indigo Gradient) */}
         <div className="relative flex flex-col justify-between bg-gradient-to-br from-[#14113E] via-[#241F66] to-[#36338B] p-6 text-white sm:p-8 lg:col-span-5 lg:p-10">
           <div>
@@ -219,18 +219,18 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
         <div className="p-6 sm:p-8 lg:col-span-7 lg:p-10">
           <div>
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                 Tell us about yourself
               </h2>
               <button
                 type="button"
                 onClick={handleFillSample}
-                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-[#36338B]/40 hover:text-[#36338B] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-[#36338B]/40 hover:text-[#36338B] dark:border-white/15 dark:text-slate-300 dark:hover:border-indigo-400 dark:hover:text-indigo-300 transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 Use sample student
               </button>
             </div>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               Help us tailor verified PG and hostel recommendations to your budget and move-in
               timeline.
             </p>
@@ -238,7 +238,7 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
 
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
             <div>
-              <label htmlFor="student-full-name" className="block text-sm font-semibold text-slate-800">
+              <label htmlFor="student-full-name" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Full Name <span className="text-rose-600">*</span>
               </label>
               <input
@@ -250,8 +250,8 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                   if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: '' }));
                 }}
                 placeholder="e.g. Aarav Nair"
-                className={`mt-1.5 h-11 w-full rounded-xl border bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20 ${
-                  errors.fullName ? 'border-rose-500' : 'border-slate-200'
+                className={`mt-1.5 h-11 w-full rounded-xl border bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20 dark:bg-[#12121a] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400 ${
+                  errors.fullName ? 'border-rose-500' : 'border-slate-200 dark:border-white/15'
                 }`}
               />
               {errors.fullName && (
@@ -263,7 +263,7 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="student-email" className="block text-sm font-semibold text-slate-800">
+                <label htmlFor="student-email" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
                   Student Email
                 </label>
                 <input
@@ -272,11 +272,11 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                   value={profile.email}
                   onChange={(e) => onChange({ ...profile, email: e.target.value })}
                   placeholder="name@college.edu"
-                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20 dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
                 />
               </div>
               <div>
-                <label htmlFor="student-phone" className="block text-sm font-semibold text-slate-800">
+                <label htmlFor="student-phone" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
                   Phone Number
                 </label>
                 <input
@@ -285,14 +285,14 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                   value={profile.phone}
                   onChange={(e) => onChange({ ...profile, phone: e.target.value })}
                   placeholder="+91 98450 00000"
-                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20 dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <span className="block text-sm font-semibold text-slate-800">
+                <span className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
                   I am a <span className="text-rose-600">*</span>
                 </span>
                 <div className="mt-1.5 grid grid-cols-2 gap-2.5">
@@ -307,8 +307,8 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                         aria-pressed={selected}
                         className={`flex h-11 items-center justify-center gap-2 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
                           selected
-                            ? 'border-[#36338B] bg-[#36338B] text-white'
-                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                            ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-500 dark:bg-indigo-600'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-white/15 dark:bg-[#12121a] dark:text-slate-300 dark:hover:border-white/25 dark:hover:bg-white/5'
                         }`}
                       >
                         <Icon className="h-4 w-4" aria-hidden="true" />
@@ -320,17 +320,17 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
               </div>
 
               <div>
-                <label htmlFor="student-course" className="block text-sm font-semibold text-slate-800">
+                <label htmlFor="student-course" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
                   Course / Program{' '}
                   {(profile.role ?? 'Student') === 'Worker' && (
-                    <span className="text-xs font-normal text-slate-500">(Optional)</span>
+                    <span className="text-xs font-normal text-slate-500 dark:text-slate-400">(Optional)</span>
                   )}
                 </label>
                 <select
                   id="student-course"
                   value={profile.course ?? ''}
                   onChange={(e) => onChange({ ...profile, course: e.target.value })}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20 dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:focus:border-indigo-400"
                 >
                   <option value="">Select your course...</option>
                   {COURSE_GROUPS.map((group) => (
@@ -347,7 +347,7 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
             </div>
 
             <div>
-              <span className="block text-sm font-semibold text-slate-800">
+              <span className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Gender <span className="text-rose-600">*</span>
               </span>
               <div className="mt-2 grid grid-cols-3 gap-2.5">
@@ -361,8 +361,8 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                       aria-pressed={selected}
                       className={`flex h-11 items-center justify-center gap-1.5 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
                         selected
-                          ? 'border-[#36338B] bg-[#36338B] text-white'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                          ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-500 dark:bg-indigo-600'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-white/15 dark:bg-[#12121a] dark:text-slate-300 dark:hover:border-white/25 dark:hover:bg-white/5'
                       }`}
                     >
                       {selected && <Check className="h-4 w-4" aria-hidden="true" />}
@@ -375,10 +375,10 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
 
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-slate-800">
-                  I am looking for <span className="text-xs font-normal text-slate-500">(select all that apply)</span>
+                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  I am looking for <span className="text-xs font-normal text-slate-500 dark:text-slate-400">(select all that apply)</span>
                 </span>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
                   <input
                     type="checkbox"
                     checked={profile.bothOrAny}
@@ -391,7 +391,7 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                       });
                       if (errors.lookingFor) setErrors((prev) => ({ ...prev, lookingFor: '' }));
                     }}
-                    className="h-4 w-4 rounded border-slate-300 text-[#36338B] focus:ring-[#36338B]"
+                    className="h-4 w-4 rounded border-slate-300 text-[#36338B] focus:ring-[#36338B] dark:border-white/20 dark:bg-[#12121a]"
                   />
                   Both / Any nearby
                 </label>
@@ -407,8 +407,8 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                       aria-pressed={active}
                       className={`inline-flex h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors cursor-pointer ${
                         active
-                          ? 'border-[#36338B] bg-[#36338B] text-white'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                          ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-500 dark:bg-indigo-600'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-white/15 dark:bg-[#12121a] dark:text-slate-300 dark:hover:border-white/25 dark:hover:bg-white/5'
                       }`}
                     >
                       {active && <Check className="h-4 w-4" aria-hidden="true" />}
@@ -426,7 +426,7 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="expected-move-in" className="block text-sm font-semibold text-slate-800">
+                <label htmlFor="expected-move-in" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
                   Expected Move-In <span className="text-rose-600">*</span>
                 </label>
                 <input
@@ -439,8 +439,8 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                       setErrors((prev) => ({ ...prev, expectedMoveIn: '' }));
                     }
                   }}
-                  className={`mt-1.5 h-11 w-full rounded-xl border bg-white px-3.5 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20 ${
-                    errors.expectedMoveIn ? 'border-rose-500' : 'border-slate-200'
+                  className={`mt-1.5 h-11 w-full rounded-xl border bg-white px-3.5 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20 dark:bg-[#12121a] dark:text-white dark:focus:border-indigo-400 ${
+                    errors.expectedMoveIn ? 'border-rose-500' : 'border-slate-200 dark:border-white/15'
                   }`}
                 />
                 {errors.expectedMoveIn && (
@@ -451,7 +451,7 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
               </div>
 
               <div>
-                <label htmlFor="target-budget" className="block text-sm font-semibold text-slate-800">
+                <label htmlFor="target-budget" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
                   Target Monthly Budget
                 </label>
                 <select
@@ -460,7 +460,7 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                   onChange={(e) =>
                     onChange({ ...profile, targetBudget: e.target.value as BudgetTier })
                   }
-                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20 dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:focus:border-indigo-400"
                 >
                   {BUDGET_TIERS.map((tier) => (
                     <option key={tier} value={tier}>
@@ -471,13 +471,13 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
               </div>
             </div>
 
-            <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-slate-500">
+            <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Your budget pre-configures map price filters in Step 3.
               </p>
               <button
                 type="submit"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#36338B] px-6 text-sm font-semibold text-white hover:bg-[#29266E] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B] focus-visible:ring-offset-2"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#36338B] px-6 text-sm font-semibold text-white hover:bg-[#29266E] dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B] focus-visible:ring-offset-2"
               >
                 <span>Continue to College Selection</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -9,6 +11,28 @@
 }
 
 @layer base {
+  :root {
+    --map-bg: #EDF1F7;
+    --map-block: #E3E9F2;
+    --map-park: #DCECE4;
+    --map-park-stroke: #B7DAC8;
+    --map-road: #FFFFFF;
+    --map-centerline: #CBD5E1;
+    --map-ring-inner-fill: rgba(54, 51, 139, 0.04);
+    --map-ring-inner-stroke: #36338B;
+  }
+
+  .dark {
+    --map-bg: #050509;
+    --map-block: #10101a;
+    --map-park: #0a2018;
+    --map-park-stroke: #144332;
+    --map-road: #1b1b29;
+    --map-centerline: #2d2d42;
+    --map-ring-inner-fill: rgba(129, 140, 248, 0.08);
+    --map-ring-inner-stroke: #818cf8;
+  }
+
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;

@@ -94,6 +94,28 @@ export default function App() {
   const [compareModalOpen, setCompareModalOpen] = useState(false);
   const [bookingProperty, setBookingProperty] = useState<PGProperty | null>(null);
 
+  // Theme state (defaults to AMOLED dark)
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      const saved = localStorage.getItem('locus_theme');
+      return saved === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.style.colorScheme = theme;
+    try {
+      localStorage.setItem('locus_theme', theme);
+    } catch {
+      // ignore
+    }
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+
   // Partner Auth State
   const [partnerToken, setPartnerToken] = useState<string | null>(() => {
     try {
@@ -277,6 +299,8 @@ export default function App() {
         token={partnerToken}
         properties={properties}
         bookings={bookings}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onAuthenticated={(token, user) => {
           localStorage.setItem('locus_partner_token', token);
           localStorage.setItem('locus_partner_user', JSON.stringify(user));
@@ -308,7 +332,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FC] text-slate-900">
+    <div className="min-h-screen bg-[#F8F9FC] text-slate-900 dark:bg-black dark:text-slate-100">
       <Navbar
         activeTab={activeTab}
         onNavigate={setActiveTab}
@@ -317,6 +341,8 @@ export default function App() {
         bookingsCount={bookings.filter((b) => b.status !== 'cancelled').length}
         compareCount={compareIds.length}
         onOpenCompare={() => setCompareModalOpen(true)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       <main className="pb-20">
@@ -349,6 +375,7 @@ export default function App() {
         {activeTab === 'discover' && (
           <Step3Discovery
             college={selectedCollege}
+            studentProfile={studentProfile}
             properties={properties}
             loading={propertiesLoading}
             preferences={preferences}

@@ -5,15 +5,17 @@ import {
   MapPin,
   Scale,
   ShieldCheck,
+  Sparkles,
   Star,
 } from 'lucide-react';
 import { useState } from 'react';
 import { AMENITY_LABELS, VERIFICATION_TIER_LABELS } from '../data/locusData';
 import type { PGProperty, SharingType } from '../types/locus';
-import { formatINR, getRentForSharing } from '../utils/housingLogic';
+import { formatINR, getRentForSharing, type ProfileMatchResult } from '../utils/housingLogic';
 
 interface PropertyCardProps {
   property: PGProperty;
+  profileMatch?: ProfileMatchResult;
   isSelectedOnMap: boolean;
   isSaved: boolean;
   isCompared: boolean;
@@ -27,6 +29,7 @@ interface PropertyCardProps {
 
 export function PropertyCard({
   property,
+  profileMatch,
   isSelectedOnMap,
   isSaved,
   isCompared,
@@ -43,15 +46,15 @@ export function PropertyCard({
   return (
     <article
       data-testid={`pg-card-${property.id}`}
-      className={`overflow-hidden rounded-2xl border bg-white transition-all ${
+      className={`overflow-hidden rounded-2xl border bg-white transition-all dark:bg-[#0a0a0f] ${
         isSelectedOnMap
-          ? 'border-[#36338B] ring-2 ring-[#36338B]/20 shadow-sm'
-          : 'border-slate-200/90 hover:border-slate-300'
+          ? 'border-[#36338B] ring-2 ring-[#36338B]/20 shadow-sm dark:border-indigo-400 dark:ring-indigo-500/25'
+          : 'border-slate-200/90 hover:border-slate-300 dark:border-white/10 dark:hover:border-white/20'
       }`}
     >
       <div className="grid grid-cols-1 sm:grid-cols-12">
         {/* Property Image */}
-        <div className="relative aspect-[4/3] sm:col-span-5 sm:aspect-auto sm:min-h-[210px] bg-slate-100">
+        <div className="relative aspect-[4/3] sm:col-span-5 sm:aspect-auto sm:min-h-[210px] bg-slate-100 dark:bg-white/5">
           {!imgError ? (
             <img
               src={property.imageUrl}
@@ -61,7 +64,7 @@ export function PropertyCard({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 p-4 text-center text-slate-500">
+            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 p-4 text-center text-slate-500 dark:from-[#0f0f17] dark:to-[#161622] dark:text-slate-400">
               <Building2 className="h-8 w-8 text-slate-400" aria-hidden="true" />
               <span className="mt-2 text-xs font-medium">{property.name}</span>
             </div>
@@ -75,8 +78,8 @@ export function PropertyCard({
             aria-pressed={isSaved}
             className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-lg border backdrop-blur-sm transition-colors cursor-pointer ${
               isSaved
-                ? 'border-[#36338B] bg-[#36338B] text-white'
-                : 'border-white/70 bg-white/90 text-slate-700 hover:bg-white'
+                ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-500 dark:bg-indigo-600'
+                : 'border-white/70 bg-white/90 text-slate-700 hover:bg-white dark:border-white/20 dark:bg-black/80 dark:text-slate-200 dark:hover:bg-black'
             }`}
           >
             <Bookmark className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
@@ -86,62 +89,76 @@ export function PropertyCard({
         {/* Property Details */}
         <div className="flex flex-col justify-between p-4 sm:col-span-7 sm:p-5">
           <div>
-            {/* Unboxed Metadata Line (Zero-Pill Discipline) */}
+            {/* Unboxed Metadata Line */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span
                 className={`inline-flex items-center gap-1 ${
                   property.verificationTier === 'college_owned'
-                    ? 'font-bold text-[#36338B]'
+                    ? 'font-bold text-[#36338B] dark:text-indigo-400'
                     : property.verificationTier === 'college_verified'
-                      ? 'font-bold text-emerald-800'
-                      : 'font-semibold text-slate-600'
+                      ? 'font-bold text-emerald-800 dark:text-emerald-400'
+                      : 'font-semibold text-slate-600 dark:text-slate-400'
                 }`}
               >
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 {VERIFICATION_TIER_LABELS[property.verificationTier]}
               </span>
-              <span className="inline-flex items-center gap-1 font-semibold text-slate-700 tabular-nums">
+              <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
                 <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
                 {property.rating.toFixed(1)}
-                <span className="font-normal text-slate-400">({property.reviewCount})</span>
+                <span className="font-normal text-slate-400 dark:text-slate-500">({property.reviewCount})</span>
               </span>
             </div>
 
             <div className="mt-1.5 flex items-start justify-between gap-3">
-              <h3 className="text-base font-bold leading-snug text-slate-900">
+              <h3 className="text-base font-bold leading-snug text-slate-900 dark:text-white">
                 <button
                   type="button"
                   onClick={onSelectOnMap}
-                  className="text-left hover:text-[#36338B] transition-colors cursor-pointer"
+                  className="text-left hover:text-[#36338B] dark:hover:text-indigo-400 transition-colors cursor-pointer"
                 >
                   {property.name}
                 </button>
               </h3>
             </div>
 
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600">
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-slate-400">
               <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                <MapPin className="h-3 w-3 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                 {property.distanceMeters}m from {property.gateLabel}
               </span>
-              <span className="text-slate-300" aria-hidden="true">
+              <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
                 ·
               </span>
               <span>{property.genderPolicy}</span>
-              <span className="text-slate-300" aria-hidden="true">
+              <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
                 ·
               </span>
               <span
                 className={
-                  property.bedsAvailable <= 2 ? 'font-semibold text-amber-700' : 'text-slate-600'
+                  property.bedsAvailable <= 2
+                    ? 'font-semibold text-amber-700 dark:text-amber-400'
+                    : 'text-slate-600 dark:text-slate-400'
                 }
               >
                 {property.bedsAvailable} {property.bedsAvailable === 1 ? 'bed' : 'beds'} left
               </span>
             </div>
 
+            {profileMatch && (
+              <div className="mt-2.5">
+                <span
+                  data-testid={`profile-match-${property.id}`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#36338B]/20 bg-[#36338B]/8 px-2.5 py-1 text-[11px] font-semibold text-[#36338B] dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-300"
+                >
+                  <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>{profileMatch.badgeLabel}</span>
+                </span>
+              </div>
+            )}
+
             {/* Clean Typographic Amenities Line */}
-            <p className="mt-3 text-xs leading-relaxed text-slate-500">
+            <p className="mt-2.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               {property.amenities
                 .slice(0, 4)
                 .map((a) => AMENITY_LABELS[a])
@@ -150,14 +167,14 @@ export function PropertyCard({
           </div>
 
           {/* Pricing & Actions Footer */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5 dark:border-white/10">
             <div>
-              <p className="text-[11px] font-medium text-slate-500">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 {activeSharingFilter === 'all' ? 'Starts at' : activeSharingFilter}
               </p>
-              <p className="font-mono text-lg font-bold text-slate-900 tabular-nums">
+              <p className="font-mono text-lg font-bold text-slate-900 dark:text-white tabular-nums">
                 {formatINR(displayedRent)}
-                <span className="font-sans text-xs font-normal text-slate-500">/mo</span>
+                <span className="font-sans text-xs font-normal text-slate-500 dark:text-slate-400">/mo</span>
               </p>
             </div>
 
@@ -170,8 +187,8 @@ export function PropertyCard({
                 aria-label={isCompared ? `Remove ${property.name} from compare` : `Compare ${property.name}`}
                 className={`inline-flex h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap ${
                   isCompared
-                    ? 'border-[#36338B] bg-[#36338B]/10 text-[#36338B]'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-[#36338B] bg-[#36338B]/10 text-[#36338B] dark:border-indigo-400 dark:bg-indigo-500/20 dark:text-indigo-300'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:hover:bg-white/10'
                 }`}
               >
                 {isCompared ? (
@@ -185,7 +202,7 @@ export function PropertyCard({
               <button
                 type="button"
                 onClick={onOpenBooking}
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-[#36338B] px-4 text-xs font-semibold text-white hover:bg-[#29266E] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-[#36338B] px-4 text-xs font-semibold text-white hover:bg-[#29266E] dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors cursor-pointer whitespace-nowrap"
               >
                 View &amp; Book
               </button>

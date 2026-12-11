@@ -85,37 +85,37 @@ export function InteractiveCampusMap({
       case 'college_verified':
         return 'bg-emerald-700 text-white border-white hover:bg-emerald-800 z-20 shadow-md';
       default:
-        return 'bg-white text-slate-900 border-slate-300 hover:border-[#36338B] z-10 shadow-sm';
+        return 'bg-white text-slate-900 border-slate-300 hover:border-[#36338B] dark:bg-[#12121c] dark:text-slate-100 dark:border-white/20 dark:hover:border-indigo-400 z-10 shadow-sm';
     }
   };
 
   return (
     <div
       data-testid="interactive-campus-map"
-      className="relative flex h-[440px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-[#EEF2F6] select-none lg:h-[calc(100vh-225px)] lg:min-h-[540px]"
+      className="relative flex h-[440px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-[#EEF2F6] dark:border-white/10 dark:bg-[#050509] select-none lg:h-[calc(100vh-225px)] lg:min-h-[540px]"
     >
       {/* Top Map Header Overlay */}
       <div className="pointer-events-none absolute inset-x-3 top-3 z-30 flex flex-wrap items-start justify-between gap-2">
-        <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 shadow-sm backdrop-blur-sm">
-          <Navigation className="h-3.5 w-3.5 text-[#36338B]" aria-hidden="true" />
+        <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 shadow-sm backdrop-blur-sm dark:border-white/15 dark:bg-[#0a0a0f]/95">
+          <Navigation className="h-3.5 w-3.5 text-[#36338B] dark:text-indigo-400" aria-hidden="true" />
           <div className="text-xs">
-            <span className="font-bold text-slate-900">{college.shortName} Corridor</span>
-            <span className="mx-1.5 text-slate-300" aria-hidden="true">
+            <span className="font-bold text-slate-900 dark:text-white">{college.shortName} Corridor</span>
+            <span className="mx-1.5 text-slate-300 dark:text-slate-600" aria-hidden="true">
               ·
             </span>
-            <span className="font-medium text-slate-600 tabular-nums">
+            <span className="font-medium text-slate-600 dark:text-slate-400 tabular-nums">
               {properties.length} stays mapped
             </span>
           </div>
         </div>
 
         {/* Zoom & Recenter Controls */}
-        <div className="pointer-events-auto flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-sm backdrop-blur-sm">
+        <div className="pointer-events-auto flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-sm backdrop-blur-sm dark:border-white/15 dark:bg-[#0a0a0f]/95">
           <button
             type="button"
             onClick={handleZoomIn}
             aria-label="Zoom in map"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -123,7 +123,7 @@ export function InteractiveCampusMap({
             type="button"
             onClick={handleZoomOut}
             aria-label="Zoom out map"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10 cursor-pointer"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -131,7 +131,7 @@ export function InteractiveCampusMap({
             type="button"
             onClick={handleReset}
             aria-label="Recenter map"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10 cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -162,11 +162,11 @@ export function InteractiveCampusMap({
             className="h-full w-full"
           >
             {/* Base Urban Blocks */}
-            <rect x="-120" y="-120" width="240" height="240" fill="#EDF1F7" />
-            <rect x="-85" y="-85" width="42" height="36" rx="3" fill="#E3E9F2" />
-            <rect x="28" y="-82" width="54" height="40" rx="3" fill="#E3E9F2" />
-            <rect x="-82" y="34" width="48" height="42" rx="3" fill="#E3E9F2" />
-            <rect x="34" y="32" width="46" height="44" rx="3" fill="#E3E9F2" />
+            <rect x="-120" y="-120" width="240" height="240" fill="var(--map-bg)" />
+            <rect x="-85" y="-85" width="42" height="36" rx="3" fill="var(--map-block)" />
+            <rect x="28" y="-82" width="54" height="40" rx="3" fill="var(--map-block)" />
+            <rect x="-82" y="34" width="48" height="42" rx="3" fill="var(--map-block)" />
+            <rect x="34" y="32" width="46" height="44" rx="3" fill="var(--map-block)" />
 
             {/* Campus Green Park Footprint */}
             <rect
@@ -175,30 +175,30 @@ export function InteractiveCampusMap({
               width="48"
               height="40"
               rx="6"
-              fill="#DCECE4"
-              stroke="#B7DAC8"
+              fill="var(--map-park)"
+              stroke="var(--map-park-stroke)"
               strokeWidth="0.6"
             />
 
             {/* Primary & Secondary Roads */}
-            <path d="M -115 -26 L 115 -26" stroke="#FFFFFF" strokeWidth="3.2" />
-            <path d="M -115 26 L 115 26" stroke="#FFFFFF" strokeWidth="2.8" />
-            <path d="M -28 -115 L -28 115" stroke="#FFFFFF" strokeWidth="3" />
-            <path d="M 28 -115 L 28 115" stroke="#FFFFFF" strokeWidth="3.4" />
-            <path d="M -115 62 L 115 -62" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="3 1" />
+            <path d="M -115 -26 L 115 -26" stroke="var(--map-road)" strokeWidth="3.2" />
+            <path d="M -115 26 L 115 26" stroke="var(--map-road)" strokeWidth="2.8" />
+            <path d="M -28 -115 L -28 115" stroke="var(--map-road)" strokeWidth="3" />
+            <path d="M 28 -115 L 28 115" stroke="var(--map-road)" strokeWidth="3.4" />
+            <path d="M -115 62 L 115 -62" stroke="var(--map-road)" strokeWidth="2" strokeDasharray="3 1" />
 
             {/* Subtle Road Centerlines */}
-            <path d="M -115 -26 L 115 -26" stroke="#CBD5E1" strokeWidth="0.35" />
-            <path d="M 28 -115 L 28 115" stroke="#CBD5E1" strokeWidth="0.35" />
+            <path d="M -115 -26 L 115 -26" stroke="var(--map-centerline)" strokeWidth="0.35" />
+            <path d="M 28 -115 L 28 115" stroke="var(--map-centerline)" strokeWidth="0.35" />
 
             {/* Concentric Walking Radius Rings */}
             <circle
               cx="0"
               cy="0"
               r="34"
-              fill="rgba(54, 51, 139, 0.04)"
-              stroke="#36338B"
-              strokeOpacity="0.32"
+              fill="var(--map-ring-inner-fill)"
+              stroke="var(--map-ring-inner-stroke)"
+              strokeOpacity="0.38"
               strokeWidth="0.65"
               strokeDasharray="2 2"
             />
@@ -224,19 +224,19 @@ export function InteractiveCampusMap({
           </svg>
 
           {/* Street & Perimeter Labels */}
-          <div className="pointer-events-none absolute left-1/2 top-[33%] -translate-x-1/2 text-[10px] font-semibold tracking-wide text-[#36338B]/75">
+          <div className="pointer-events-none absolute left-1/2 top-[33%] -translate-x-1/2 text-[10px] font-semibold tracking-wide text-[#36338B]/75 dark:text-indigo-300/85">
             500m · 5 min walk
           </div>
-          <div className="pointer-events-none absolute left-1/2 top-[19%] -translate-x-1/2 text-[10px] font-medium text-slate-500">
+          <div className="pointer-events-none absolute left-1/2 top-[19%] -translate-x-1/2 text-[10px] font-medium text-slate-500 dark:text-slate-400">
             1.0 km perimeter
           </div>
           {college.streets[0] && (
-            <div className="pointer-events-none absolute left-[6%] top-[28%] z-0 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+            <div className="pointer-events-none absolute left-[6%] top-[28%] z-0 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-[#0a0a0f]/85 dark:text-slate-300 dark:border dark:border-white/10">
               {college.streets[0]}
             </div>
           )}
           {college.streets[1] && (
-            <div className="pointer-events-none absolute left-[6%] bottom-[16%] z-0 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+            <div className="pointer-events-none absolute left-[6%] bottom-[16%] z-0 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-[#0a0a0f]/85 dark:text-slate-300 dark:border dark:border-white/10">
               {college.streets[1]}
             </div>
           )}
@@ -244,9 +244,9 @@ export function InteractiveCampusMap({
           {/* Transit Indicator */}
           <div
             style={{ left: '78%', top: '82%' }}
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-0 flex items-center gap-1 rounded-md border border-slate-200 bg-white/95 px-2 py-1 text-[10px] font-semibold text-slate-700 shadow-xs"
+            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-0 flex items-center gap-1 rounded-md border border-slate-200 bg-white/95 px-2 py-1 text-[10px] font-semibold text-slate-700 shadow-xs dark:border-white/15 dark:bg-[#0a0a0f]/95 dark:text-slate-200"
           >
-            <TrainFront className="h-3 w-3 text-[#36338B]" aria-hidden="true" />
+            <TrainFront className="h-3 w-3 text-[#36338B] dark:text-indigo-400" aria-hidden="true" />
             <span className="whitespace-nowrap">{college.transitLabel.split('(')[0].trim()}</span>
           </div>
 
@@ -277,8 +277,8 @@ export function InteractiveCampusMap({
                 title={`Filter near ${gate.label}`}
                 className={`absolute -translate-x-1/2 -translate-y-1/2 z-10 inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   isGateActive
-                    ? 'border-[#36338B] bg-[#36338B] text-white'
-                    : 'border-slate-300 bg-white/95 text-slate-700 hover:border-[#36338B]'
+                    ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-400 dark:bg-indigo-600'
+                    : 'border-slate-300 bg-white/95 text-slate-700 hover:border-[#36338B] dark:border-white/15 dark:bg-[#0a0a0f]/95 dark:text-slate-200 dark:hover:border-indigo-400'
                 }`}
               >
                 <Compass className="h-2.5 w-2.5" aria-hidden="true" />
@@ -315,7 +315,7 @@ export function InteractiveCampusMap({
       </div>
 
       {/* Bottom Legend or Selected Pin Preview Card */}
-      <div className="border-t border-slate-200 bg-white p-3">
+      <div className="border-t border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-[#0a0a0f]">
         {selectedProperty ? (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3 min-w-0">
@@ -323,33 +323,33 @@ export function InteractiveCampusMap({
                 src={selectedProperty.imageUrl}
                 alt={selectedProperty.name}
                 referrerPolicy="no-referrer"
-                className="h-14 w-16 shrink-0 rounded-lg object-cover bg-slate-100"
+                className="h-14 w-16 shrink-0 rounded-lg object-cover bg-slate-100 dark:bg-white/5"
               />
               <div className="min-w-0">
                 <div className="flex items-center gap-2 text-xs">
                   <span
                     className={`inline-flex items-center gap-1 ${
                       selectedProperty.verificationTier === 'college_owned'
-                        ? 'font-bold text-[#36338B]'
+                        ? 'font-bold text-[#36338B] dark:text-indigo-400'
                         : selectedProperty.verificationTier === 'college_verified'
-                          ? 'font-bold text-emerald-800'
-                          : 'font-semibold text-slate-600'
+                          ? 'font-bold text-emerald-800 dark:text-emerald-400'
+                          : 'font-semibold text-slate-600 dark:text-slate-400'
                     }`}
                   >
                     <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>{VERIFICATION_TIER_LABELS[selectedProperty.verificationTier]}</span>
                   </span>
-                  <span className="text-slate-300" aria-hidden="true">
+                  <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
                     ·
                   </span>
-                  <span className="text-slate-600 font-medium tabular-nums">
+                  <span className="text-slate-600 dark:text-slate-400 font-medium tabular-nums">
                     {selectedProperty.distanceMeters}m ({selectedProperty.walkMinutes} min walk)
                   </span>
                 </div>
-                <p className="truncate text-sm font-bold text-slate-900">{selectedProperty.name}</p>
-                <p className="text-xs text-slate-500 truncate">
+                <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{selectedProperty.name}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {selectedProperty.neighborhood} · Starts at{' '}
-                  <span className="font-semibold text-slate-900 tabular-nums">
+                  <span className="font-semibold text-slate-900 dark:text-white tabular-nums">
                     {formatINR(getRentForSharing(selectedProperty, activeSharingFilter))}/mo
                   </span>
                 </p>
@@ -359,29 +359,29 @@ export function InteractiveCampusMap({
               <button
                 type="button"
                 onClick={() => onOpenBooking(selectedProperty)}
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-[#36338B] px-4 text-xs font-semibold text-white hover:bg-[#29266E] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-[#36338B] px-4 text-xs font-semibold text-white hover:bg-[#29266E] dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors cursor-pointer whitespace-nowrap"
               >
                 Inspect &amp; Book
               </button>
             </div>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
             <div className="flex flex-wrap items-center gap-4">
-              <span className="inline-flex items-center gap-1.5 font-bold text-[#36338B]">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#36338B]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#36338B] dark:text-indigo-400">
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#36338B] dark:bg-indigo-500" aria-hidden="true" />
                 College Owned
               </span>
-              <span className="inline-flex items-center gap-1.5 font-bold text-emerald-800">
-                <span className="h-2.5 w-2.5 rounded-sm bg-emerald-700" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-400">
+                <span className="h-2.5 w-2.5 rounded-sm bg-emerald-700 dark:bg-emerald-500" aria-hidden="true" />
                 College Verified PG
               </span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
-                <span className="h-2.5 w-2.5 rounded-sm border border-slate-400 bg-white" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300">
+                <span className="h-2.5 w-2.5 rounded-sm border border-slate-400 bg-white dark:border-white/25 dark:bg-[#12121c]" aria-hidden="true" />
                 Standard / Managed
               </span>
             </div>
-            <span className="inline-flex items-center gap-1 text-slate-500">
+            <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
               <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
               Click any price pin to inspect
             </span>

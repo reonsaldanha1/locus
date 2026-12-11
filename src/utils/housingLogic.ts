@@ -47,6 +47,7 @@ export function filterAndSortProperties(
   collegeId: string,
   preferences: FilterPreferences,
   includePending = false,
+  profile?: StudentProfile,
 ): PGProperty[] {
   const query = preferences.searchQuery.trim().toLowerCase();
 
@@ -122,10 +123,115 @@ export function filterAndSortProperties(
         return b.rating - a.rating;
       case 'audit_score':
         return b.auditScore - a.auditScore;
+      case 'profile_match': {
+        if (!profile) return a.distanceMeters - b.distanceMeters;
+        const matchB = computeProfileMatch(b, profile);
+        const matchA = computeProfileMatch(a, profile);
+        if (matchB.matchScore !== matchA.matchScore) {
+          return matchB.matchScore - matchA.matchScore;
+        }
+        return matchB.exactCount - matchA.exactCount || matchB.statusCount - matchA.statusCount;
+      }
     }
   });
 
   return sorted;
+}
+
+export interface ProfileMatchResult {
+  exactCount: number;
+  statusCount: number;
+  matchScore: number;
+  shortCourseLabel: string | null;
+  badgeLabel: string;
+}
+
+function mapCourseToResidentKey(course?: string): { key: string; shortLabel: string } | null {
+  if (!course) return null;
+  const c = course.trim();
+  if (!c) return null;
+  if (c.includes('CSE (AIML)')) return { key: 'CSE (AIML)', shortLabel: 'CSE (AIML)' };
+  if (c.includes('AIML') || c.includes('AI & Data Science')) return { key: 'AIML', shortLabel: 'AIML' };
+  if (c.includes('Computer Science')) return { key: 'CSE', shortLabel: 'CSE' };
+  if (c.includes('Information Science')) return { key: 'ISE / IT', shortLabel: 'ISE/IT' };
+  if (c.includes('ECE')) return { key: 'ECE', shortLabel: 'ECE' };
+  if (c.includes('EEE')) return { key: 'EEE', shortLabel: 'EEE' };
+  if (c.includes('Mechanical')) return { key: 'Mechanical', shortLabel: 'Mech' };
+  if (c.includes('Civil')) return { key: 'Civil', shortLabel: 'Civil' };
+  if (c.includes('M.Tech')) return { key: 'M.Tech', shortLabel: 'M.Tech' };
+  if (c.includes('BCA')) return { key: 'BCA', shortLabel: 'BCA' };
+  if (c.includes('MCA')) return { key: 'MCA', shortLabel: 'MCA' };
+  if (c.includes('BBA')) return { key: 'BBA', shortLabel: 'BBA' };
+  if (c.includes('MBA') || c.includes('PGDM')) return { key: 'MBA', shortLabel: 'MBA' };
+  if (c.includes('Com') || c.includes('CA / CS')) return { key: 'Commerce', shortLabel: 'Commerce' };
+  if (c.includes('B.Arch')) return { key: 'Architecture', shortLabel: 'B.Arch' };
+  if (c.includes('B.Des')) return { key: 'Design', shortLabel: 'Design' };
+  if (c.includes('LLB') || c.includes('LLM')) return { key: 'Law', shortLabel: 'Law' };
+  if (c.includes('MBBS') || c.includes('Pharm') || c.includes('Nursing')) {
+    return { key: 'Medical', shortLabel: 'Medical' };
+  }
+  if (c.includes('Research') || c.includes('Ph.D.')) return { key: 'Research', shortLabel: 'Research' };
+  return null;
+}
+
+export function computeProfileMatch(
+  property: PGProperty,
+  profile: StudentProfile,
+): ProfileMatchResult {
+  const residents = property.residents ?? {
+    students: 28,
+    workers: 8,
+    courses: { CSE: 10, 'CSE (AIML)': 6, ECE: 6, MBA: 4 },
+  };
+  const role = profile.role ?? 'Student';
+  const totalResidents = Math.max(1, residents.students + residents.workers);
+
+  if (role === 'Worker') {
+    const statusCount = residents.workers;
+    const workerRatio = statusCount / totalResidents;
+    const matchScore = Math.min(98, Math.max(54, Math.round(54 + workerRatio * 68 + (statusCount >= 15 ? 8 : 0))));
+    return {
+      exactCount: statusCount,
+      statusCount,
+      matchScore,
+      shortCourseLabel: null,
+      badgeLabel: `${statusCount} Working Professionals · ${matchScore}% Match`,
+    };
+  }
+
+  const statusCount = residents.students;
+  const studentRatio = statusCount / totalResidents;
+  const mappedCourse = mapCourseToResidentKey(profile.course);
+
+  if (mappedCourse) {
+    const exactCount = residents.courses[mappedCourse.key] ?? 0;
+    const courseWeight = Math.min(24, exactCount * 1.4);
+    const matchScore = Math.min(
+      99,
+      Math.max(58, Math.round(54 + studentRatio * 22 + courseWeight)),
+    );
+    const badgeLabel =
+      exactCount > 0
+        ? `${exactCount} ${mappedCourse.shortLabel} Students · ${matchScore}% Match`
+        : `${statusCount} Students · ${matchScore}% Match`;
+
+    return {
+      exactCount,
+      statusCount,
+      matchScore,
+      shortCourseLabel: mappedCourse.shortLabel,
+      badgeLabel,
+    };
+  }
+
+  const matchScore = Math.min(96, Math.max(60, Math.round(60 + studentRatio * 34)));
+  return {
+    exactCount: statusCount,
+    statusCount,
+    matchScore,
+    shortCourseLabel: null,
+    badgeLabel: `${statusCount} Students · ${matchScore}% Match`,
+  };
 }
 
 export interface BookingEstimate {

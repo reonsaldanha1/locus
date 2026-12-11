@@ -17,17 +17,17 @@ export function MyBookingsView({
     <section className="mx-auto max-w-[1100px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             My Bookings &amp; Scheduled Visits
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Track your direct zero-brokerage bed reservations and campus tour appointments.
           </p>
         </div>
         <button
           type="button"
           onClick={onExplorePGs}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#36338B] px-5 text-xs font-semibold text-white hover:bg-[#29266E] transition-colors cursor-pointer whitespace-nowrap"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#36338B] px-5 text-xs font-semibold text-white hover:bg-[#29266E] dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors cursor-pointer whitespace-nowrap"
         >
           <Compass className="h-4 w-4" aria-hidden="true" />
           Browse Campus Map
@@ -35,16 +35,16 @@ export function MyBookingsView({
       </div>
 
       {bookings.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-10 text-center">
-          <Calendar className="mx-auto h-10 w-10 text-slate-300" aria-hidden="true" />
-          <h2 className="mt-3 text-base font-bold text-slate-900">No bookings yet</h2>
-          <p className="mt-1 text-sm text-slate-500">
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-white/10 dark:bg-[#0a0a0f]">
+          <Calendar className="mx-auto h-10 w-10 text-slate-300 dark:text-slate-600" aria-hidden="true" />
+          <h2 className="mt-3 text-base font-bold text-slate-900 dark:text-white">No bookings yet</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Explore verified PGs on the interactive campus map and reserve a bed or schedule a tour.
           </p>
           <button
             type="button"
             onClick={onExplorePGs}
-            className="mt-5 inline-flex h-11 items-center rounded-xl bg-[#36338B] px-5 text-sm font-semibold text-white hover:bg-[#29266E] cursor-pointer"
+            className="mt-5 inline-flex h-11 items-center rounded-xl bg-[#36338B] px-5 text-sm font-semibold text-white hover:bg-[#29266E] dark:bg-indigo-600 dark:hover:bg-indigo-500 cursor-pointer"
           >
             Find Student Housing
           </button>
@@ -56,53 +56,53 @@ export function MyBookingsView({
             return (
               <article
                 key={bk.id}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#0a0a0f] sm:flex-row sm:items-center"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="font-mono font-semibold text-slate-500">
+                    <span className="font-mono font-semibold text-slate-500 dark:text-slate-400">
                       {bk.id.toUpperCase()}
                     </span>
-                    <span className="text-slate-300" aria-hidden="true">
+                    <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
                       ·
                     </span>
-                    <span className="font-semibold text-[#36338B]">{bk.collegeCode}</span>
-                    <span className="text-slate-300" aria-hidden="true">
+                    <span className="font-semibold text-[#36338B] dark:text-indigo-400">{bk.collegeCode}</span>
+                    <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
                       ·
                     </span>
                     {bk.status === 'confirmed' && (
-                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Confirmed Reservation
                       </span>
                     )}
                     {bk.status === 'visit_scheduled' && (
-                      <span className="inline-flex items-center gap-1 font-semibold text-amber-700">
+                      <span className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
                         <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                         Visit Scheduled ({bk.visitSlot || 'Upcoming'})
                       </span>
                     )}
                     {isCancelled && (
-                      <span className="inline-flex items-center gap-1 font-semibold text-rose-600">
+                      <span className="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-400">
                         <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         Cancelled
                       </span>
                     )}
                   </div>
 
-                  <h2 className="text-base font-bold text-slate-900">{bk.propertyName}</h2>
-                  <p className="text-xs text-slate-600">
-                    Student: <span className="font-medium text-slate-800">{bk.studentName}</span> ·{' '}
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">{bk.propertyName}</h2>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                    Student: <span className="font-medium text-slate-800 dark:text-slate-200">{bk.studentName}</span> ·{' '}
                     {bk.sharing} · Move-in {bk.moveInDate}
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-3 sm:border-t-0 sm:pt-0">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-3 dark:border-white/10 sm:border-t-0 sm:pt-0">
                   <div className="text-left sm:text-right">
-                    <p className="font-mono text-base font-bold text-slate-900 tabular-nums">
+                    <p className="font-mono text-base font-bold text-slate-900 dark:text-white tabular-nums">
                       {formatINR(bk.monthlyRent)}/mo
                     </p>
-                    <p className="text-xs text-slate-500 tabular-nums">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                       Deposit {formatINR(bk.deposit)} · ₹0 Brokerage
                     </p>
                   </div>
@@ -111,7 +111,7 @@ export function MyBookingsView({
                     <button
                       type="button"
                       onClick={() => onCancelBooking(bk.id)}
-                      className="h-10 rounded-lg border border-slate-200 px-3.5 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer"
+                      className="h-10 rounded-lg border border-slate-200 px-3.5 text-xs font-semibold text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-white/15 dark:text-slate-300 dark:hover:border-rose-500/40 dark:hover:bg-rose-500/10 dark:hover:text-rose-300 transition-colors cursor-pointer"
                     >
                       Cancel
                     </button>

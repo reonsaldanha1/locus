@@ -79,6 +79,12 @@ export interface RoomOption {
   bedsLeft: number;
 }
 
+export interface ResidentBreakdown {
+  students: number;
+  workers: number;
+  courses: Record<string, number>;
+}
+
 export interface PGProperty {
   id: string;
   collegeId: string;
@@ -107,9 +113,10 @@ export interface PGProperty {
   highlights: string[];
   partnerEmail: string;
   submittedAt: string;
+  residents?: ResidentBreakdown;
 }
 
-export type SortOption = 'nearest' | 'price_asc' | 'price_desc' | 'rating' | 'audit_score';
+export type SortOption = 'nearest' | 'price_asc' | 'price_desc' | 'rating' | 'audit_score' | 'profile_match';
 
 export interface FilterPreferences {
   searchQuery: string;

@@ -1,4 +1,4 @@
-import { Building2, Compass, Menu, ShieldCheck, X } from 'lucide-react';
+import { Building2, Compass, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react';
 import { useState } from 'react';
 
 export type StudentNavTab = 'step1' | 'step2' | 'discover' | 'bookings';
@@ -11,6 +11,8 @@ interface NavbarProps {
   bookingsCount: number;
   compareCount: number;
   onOpenCompare: () => void;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
 }
 
 export function Navbar({
@@ -19,6 +21,8 @@ export function Navbar({
   onOpenPartnerPortal,
   selectedCollegeCode,
   bookingsCount,
+  theme,
+  onToggleTheme,
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -41,24 +45,24 @@ export function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur-sm dark:border-white/10 dark:bg-black/95">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single-element Brand Wordmark */}
         <button
           type="button"
           onClick={() => handleSelect('step1')}
-          className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B] rounded-md px-1 py-1"
+          className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B] dark:focus-visible:ring-indigo-400 rounded-md px-1 py-1 cursor-pointer"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#36338B] text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#36338B] text-white dark:bg-indigo-600">
             <Building2 className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="text-lg font-extrabold tracking-tight text-[#181548]">LOCUS</span>
+          <span className="text-lg font-extrabold tracking-tight text-[#181548] dark:text-white">LOCUS</span>
         </button>
 
         {/* Zone 2: Concise single-line nav links (Desktop) */}
         <nav
           aria-label="Primary student navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
+          className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-400"
         >
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
@@ -67,17 +71,17 @@ export function Navbar({
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item.id)}
-                className={`relative py-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B] rounded-sm ${
+                className={`relative py-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B] dark:focus-visible:ring-indigo-400 rounded-sm ${
                   isActive
-                    ? 'text-[#36338B] font-semibold'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'text-[#36338B] dark:text-indigo-400 font-semibold'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 {item.label}
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[13px] h-0.5 bg-[#36338B]"
+                    className="absolute inset-x-0 -bottom-[13px] h-0.5 bg-[#36338B] dark:bg-indigo-400"
                   />
                 )}
               </button>
@@ -85,14 +89,28 @@ export function Navbar({
           })}
         </nav>
 
-        {/* Zone 3: Primary Action (Partner Portal) + Mobile Menu Trigger */}
+        {/* Zone 3: Theme Toggle + Partner Portal + Mobile Menu Trigger */}
         <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
-            onClick={onOpenPartnerPortal}
-            className="hidden sm:inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-[#181548] hover:border-[#36338B]/40 hover:bg-[#36338B]/5 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B]"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to AMOLED dark mode'}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#36338B]/40 hover:text-[#36338B] dark:border-white/15 dark:bg-[#0a0a0f] dark:text-amber-300 dark:hover:border-indigo-400/50 dark:hover:bg-white/5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B] dark:focus-visible:ring-indigo-400"
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-[#36338B]" aria-hidden="true" />
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenPartnerPortal}
+            className="hidden sm:inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-[#181548] hover:border-[#36338B]/40 hover:bg-[#36338B]/5 dark:border-white/15 dark:bg-[#0a0a0f] dark:text-slate-100 dark:hover:border-indigo-400/50 dark:hover:bg-indigo-500/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B] dark:focus-visible:ring-indigo-400"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-[#36338B] dark:text-indigo-400" aria-hidden="true" />
             Partner Portal
           </button>
 
@@ -101,7 +119,7 @@ export function Navbar({
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 md:hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/5 md:hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B]"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -110,7 +128,7 @@ export function Navbar({
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+        <div className="border-t border-slate-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-[#0a0a0f] md:hidden">
           <nav aria-label="Mobile student navigation" className="flex flex-col gap-1">
             {navItems.map((item) => {
               const isActive = activeTab === item.id;
@@ -121,8 +139,8 @@ export function Navbar({
                   onClick={() => handleSelect(item.id)}
                   className={`flex h-11 items-center justify-between rounded-lg px-3 text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-[#36338B]/10 text-[#36338B] font-semibold'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#36338B]/10 text-[#36338B] dark:bg-indigo-500/15 dark:text-indigo-300 font-semibold'
+                      : 'text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5'
                   }`}
                 >
                   <span>{item.label}</span>
@@ -130,14 +148,14 @@ export function Navbar({
                 </button>
               );
             })}
-            <div className="my-2 border-t border-slate-100" />
+            <div className="my-2 border-t border-slate-100 dark:border-white/10" />
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenPartnerPortal();
               }}
-              className="flex h-11 items-center justify-center gap-2 rounded-lg bg-[#181548] px-4 text-sm font-semibold text-white"
+              className="flex h-11 items-center justify-center gap-2 rounded-lg bg-[#181548] px-4 text-sm font-semibold text-white dark:bg-indigo-600 dark:hover:bg-indigo-500"
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               Open Partner Portal

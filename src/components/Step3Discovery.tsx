@@ -7,6 +7,7 @@ import {
   Scale,
   Search,
   SlidersHorizontal,
+  Sparkles,
 } from 'lucide-react';
 import { useLayoutEffect, useMemo, useState } from 'react';
 import { AMENITY_LABELS } from '../data/locusData';
@@ -15,8 +16,13 @@ import type {
   College,
   FilterPreferences,
   PGProperty,
+  StudentProfile,
 } from '../types/locus';
-import { filterAndSortProperties, formatINR } from '../utils/housingLogic';
+import {
+  computeProfileMatch,
+  filterAndSortProperties,
+  formatINR,
+} from '../utils/housingLogic';
 import { resetScrollToTop } from '../utils/scrollToTop';
 import { FilterDrawer } from './FilterDrawer';
 import { InteractiveCampusMap } from './InteractiveCampusMap';
@@ -24,6 +30,7 @@ import { PropertyCard } from './PropertyCard';
 
 interface Step3DiscoveryProps {
   college: College;
+  studentProfile: StudentProfile;
   properties: PGProperty[];
   loading: boolean;
   preferences: FilterPreferences;
@@ -42,6 +49,7 @@ const QUICK_AMENITIES: AmenityKey[] = ['wifi', 'biometric', 'laundry', 'ac'];
 
 export function Step3Discovery({
   college,
+  studentProfile,
   properties,
   loading,
   preferences,
@@ -65,12 +73,18 @@ export function Step3Discovery({
   }, [mobileView]);
 
   const filteredProperties = useMemo(() => {
-    const base = filterAndSortProperties(properties, college.id, preferences);
+    const base = filterAndSortProperties(
+      properties,
+      college.id,
+      preferences,
+      false,
+      studentProfile,
+    );
     if (savedOnly) {
       return base.filter((p) => savedIds.includes(p.id));
     }
     return base;
-  }, [properties, college.id, preferences, savedOnly, savedIds]);
+  }, [properties, college.id, preferences, savedOnly, savedIds, studentProfile]);
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
@@ -97,30 +111,30 @@ export function Step3Discovery({
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
       {/* Top Campus Context & Search Toolbar */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#0a0a0f]">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               <button
                 type="button"
                 onClick={onChangeCollege}
-                className="inline-flex items-center gap-1 font-semibold text-[#36338B] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 font-semibold text-[#36338B] dark:text-indigo-400 hover:underline cursor-pointer"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Change College
               </button>
-              <span className="text-slate-300" aria-hidden="true">
+              <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
                 ·
               </span>
               <span>{college.area}</span>
-              <span className="text-slate-300" aria-hidden="true">
+              <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
                 ·
               </span>
-              <span className="font-semibold text-slate-700 tabular-nums">
+              <span className="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
                 {filteredProperties.length} Verified Stays
               </span>
             </div>
-            <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
               Stays near {college.shortName}
             </h1>
           </div>
@@ -140,7 +154,7 @@ export function Step3Discovery({
                 }
                 placeholder="Search PG, street, or gate..."
                 aria-label="Search PG or neighborhood"
-                className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8F9FC] pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#36338B] focus:bg-white focus:outline-none"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8F9FC] pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#36338B] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
               />
             </div>
 
@@ -150,8 +164,8 @@ export function Step3Discovery({
               aria-pressed={savedOnly}
               className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 savedOnly
-                  ? 'border-[#36338B] bg-[#36338B] text-white'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-500 dark:bg-indigo-600'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:hover:bg-white/10'
               }`}
             >
               <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
@@ -161,12 +175,12 @@ export function Step3Discovery({
             <button
               type="button"
               onClick={() => setFilterDrawerOpen(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:border-[#36338B] hover:text-[#36338B] transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:border-[#36338B] hover:text-[#36338B] dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:hover:border-indigo-400 dark:hover:text-indigo-300 transition-colors cursor-pointer whitespace-nowrap"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Preferences</span>
               {activeFilterCount > 0 && (
-                <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-md bg-[#36338B] px-1.5 text-[11px] font-bold text-white tabular-nums">
+                <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-md bg-[#36338B] px-1.5 text-[11px] font-bold text-white dark:bg-indigo-600 tabular-nums">
                   {activeFilterCount}
                 </span>
               )}
@@ -174,8 +188,27 @@ export function Step3Discovery({
           </div>
         </div>
 
-        {/* Quick Preference Bar (Price, Distance, Amenities) */}
-        <div className="mt-3 flex items-center gap-2 overflow-x-auto border-t border-slate-100 pt-3 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+        {/* Quick Preference Bar (Profile Match, Price, Distance, Amenities) */}
+        <div className="mt-3 flex items-center gap-2 overflow-x-auto border-t border-slate-100 pt-3 pb-1 dark:border-white/10 sm:flex-wrap sm:overflow-visible sm:pb-0">
+          <button
+            type="button"
+            onClick={() =>
+              onChangePreferences({
+                ...preferences,
+                sortBy: preferences.sortBy === 'profile_match' ? 'nearest' : 'profile_match',
+              })
+            }
+            aria-pressed={preferences.sortBy === 'profile_match'}
+            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              preferences.sortBy === 'profile_match'
+                ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-500 dark:bg-indigo-600'
+                : 'border-[#36338B]/25 bg-[#36338B]/5 text-[#36338B] hover:bg-[#36338B]/10 dark:border-indigo-400/35 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25'
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Best Profile Match</span>
+          </button>
+
           {/* Quick Price Select */}
           <label className="sr-only" htmlFor="quick-budget-select">
             Max Monthly Rent
@@ -186,7 +219,7 @@ export function Step3Discovery({
             onChange={(e) =>
               onChangePreferences({ ...preferences, maxRent: Number(e.target.value) })
             }
-            className="h-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 focus:border-[#36338B] focus:outline-none cursor-pointer"
+            className="h-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:focus:border-indigo-400 cursor-pointer"
           >
             <option value={9500}>Up to ₹9,500/mo</option>
             <option value={12000}>Up to ₹12,000/mo</option>
@@ -208,7 +241,7 @@ export function Step3Discovery({
                 maxDistanceMeters: e.target.value === 'any' ? null : Number(e.target.value),
               })
             }
-            className="h-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 focus:border-[#36338B] focus:outline-none cursor-pointer"
+            className="h-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:focus:border-indigo-400 cursor-pointer"
           >
             <option value="any">Any Distance</option>
             <option value="500">≤ 500m (5 min walk)</option>
@@ -226,8 +259,8 @@ export function Step3Discovery({
                 aria-pressed={active}
                 className={`h-9 shrink-0 rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'border-[#36338B] bg-[#36338B] text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-500 dark:bg-indigo-600'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:hover:bg-white/10'
                 }`}
               >
                 {AMENITY_LABELS[key]}
@@ -242,7 +275,7 @@ export function Step3Discovery({
                 setSavedOnly(false);
                 onResetPreferences();
               }}
-              className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-slate-500 hover:text-slate-900 cursor-pointer whitespace-nowrap"
+              className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer whitespace-nowrap"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               Reset
@@ -251,12 +284,14 @@ export function Step3Discovery({
         </div>
 
         {/* Mobile List / Map Switcher */}
-        <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1 lg:hidden">
+        <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-black dark:border dark:border-white/10 lg:hidden">
           <button
             type="button"
             onClick={() => setMobileView('list')}
             className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-              mobileView === 'list' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+              mobileView === 'list'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-indigo-600 dark:text-white'
+                : 'text-slate-600 dark:text-slate-400'
             }`}
           >
             <List className="h-3.5 w-3.5" aria-hidden="true" />
@@ -266,7 +301,9 @@ export function Step3Discovery({
             type="button"
             onClick={() => setMobileView('map')}
             className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-              mobileView === 'map' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+              mobileView === 'map'
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-indigo-600 dark:text-white'
+                : 'text-slate-600 dark:text-slate-400'
             }`}
           >
             <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -288,16 +325,16 @@ export function Step3Discovery({
               {[1, 2, 3].map((n) => (
                 <div
                   key={n}
-                  className="h-52 animate-pulse rounded-2xl border border-slate-200 bg-white"
+                  className="h-52 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#0a0a0f]"
                 />
               ))}
             </div>
           ) : filteredProperties.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
-              <p className="text-base font-bold text-slate-900">
+            <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-white/10 dark:bg-[#0a0a0f]">
+              <p className="text-base font-bold text-slate-900 dark:text-white">
                 No verified stays match your current filters
               </p>
-              <p className="mt-1.5 text-sm text-slate-500">
+              <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
                 Try raising your max rent beyond {formatINR(preferences.maxRent)} or clearing a
                 distance or amenity filter.
               </p>
@@ -307,7 +344,7 @@ export function Step3Discovery({
                   setSavedOnly(false);
                   onResetPreferences();
                 }}
-                className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#36338B] px-5 text-xs font-semibold text-white hover:bg-[#29266E] cursor-pointer"
+                className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#36338B] px-5 text-xs font-semibold text-white hover:bg-[#29266E] dark:bg-indigo-600 dark:hover:bg-indigo-500 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 Reset All Filters
@@ -318,6 +355,7 @@ export function Step3Discovery({
               <PropertyCard
                 key={pg.id}
                 property={pg}
+                profileMatch={computeProfileMatch(pg, studentProfile)}
                 isSelectedOnMap={selectedPropertyId === pg.id}
                 isSaved={savedIds.includes(pg.id)}
                 isCompared={compareIds.includes(pg.id)}

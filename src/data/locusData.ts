@@ -1,4 +1,11 @@
-import type { AmenityKey, College, FoodPolicy, PGProperty, VerificationTier } from '../types/locus.ts';
+import type {
+  AmenityKey,
+  College,
+  FoodPolicy,
+  PGProperty,
+  ResidentBreakdown,
+  VerificationTier,
+} from '../types/locus.ts';
 
 export const PROPERTY_IMAGES = {
   studio: '/src/assets/images/pg_studio_modern_1794843997669.jpg',
@@ -192,7 +199,7 @@ export const COLLEGES: College[] = [
   },
 ];
 
-export const SEED_PROPERTIES: PGProperty[] = [
+const RAW_SEED_PROPERTIES: PGProperty[] = [
   // MSRIT Properties (Rich cluster around MSRIT)
   {
     id: 'pg-gokula-living',
@@ -813,3 +820,110 @@ export const SEED_PROPERTIES: PGProperty[] = [
     submittedAt: '2026-10-20',
   },
 ];
+
+const RESIDENT_PROFILES_BY_ID: Record<string, ResidentBreakdown> = {
+  'pg-gokula-living': {
+    students: 46,
+    workers: 6,
+    courses: { CSE: 16, 'CSE (AIML)': 10, AIML: 6, 'ISE / IT': 8, ECE: 4, Mechanical: 2 },
+  },
+  'pg-aryabhatta-hostel': {
+    students: 64,
+    workers: 2,
+    courses: { CSE: 20, 'CSE (AIML)': 14, ECE: 12, Mechanical: 10, Civil: 4, EEE: 4 },
+  },
+  'pg-ramaiah-residency': {
+    students: 34,
+    workers: 18,
+    courses: { CSE: 12, 'CSE (AIML)': 8, AIML: 6, 'ISE / IT': 5, MBA: 3, 'Software Engineers': 14 },
+  },
+  'pg-stanza-bel-road': {
+    students: 28,
+    workers: 16,
+    courses: { CSE: 9, AIML: 6, 'ISE / IT': 5, MBA: 4, Design: 4, 'Software Engineers': 12 },
+  },
+  'pg-north-point-hostel': {
+    students: 52,
+    workers: 4,
+    courses: { CSE: 14, ECE: 14, Mechanical: 12, Civil: 6, EEE: 6 },
+  },
+  'pg-bel-studios': {
+    students: 18,
+    workers: 24,
+    courses: { 'CSE (AIML)': 6, AIML: 5, MBA: 4, Research: 3, 'Software Engineers': 18 },
+  },
+  'pg-sai-comforts': {
+    students: 38,
+    workers: 10,
+    courses: { CSE: 11, 'ISE / IT': 9, BCA: 8, MCA: 6, Commerce: 4 },
+  },
+  'pg-vidya-ladies-hostel': {
+    students: 48,
+    workers: 4,
+    courses: { CSE: 15, 'CSE (AIML)': 11, AIML: 7, ECE: 8, Medical: 4, Architecture: 3 },
+  },
+  'pg-raman-research-pods': {
+    students: 40,
+    workers: 12,
+    courses: { Research: 18, 'M.Tech': 10, AIML: 7, 'CSE (AIML)': 5, 'Data Analysts': 8 },
+  },
+  'pg-malleshwaram-oak': {
+    students: 26,
+    workers: 20,
+    courses: { CSE: 7, MBA: 8, Commerce: 6, Law: 5, 'Software Engineers': 15 },
+  },
+  'pg-dgate-scholars': {
+    students: 44,
+    workers: 8,
+    courses: { Research: 16, 'M.Tech': 12, CSE: 8, AIML: 5, ECE: 3 },
+  },
+  'pg-pattanagere-metro-stay': {
+    students: 50,
+    workers: 10,
+    courses: { CSE: 18, 'CSE (AIML)': 12, ECE: 10, Mechanical: 6, 'ISE / IT': 4 },
+  },
+  'pg-rv-cauvery-annex': {
+    students: 58,
+    workers: 2,
+    courses: { CSE: 19, 'CSE (AIML)': 11, AIML: 8, ECE: 12, Mechanical: 8 },
+  },
+  'pg-basavanagudi-atelier': {
+    students: 32,
+    workers: 14,
+    courses: { CSE: 10, 'ISE / IT': 8, Architecture: 6, MBA: 4, Commerce: 4 },
+  },
+  'pg-gandhi-bazaar-colive': {
+    students: 24,
+    workers: 22,
+    courses: { CSE: 8, AIML: 5, BBA: 6, Commerce: 5, 'Software Engineers': 16 },
+  },
+  'pg-pes-ringroad-living': {
+    students: 54,
+    workers: 12,
+    courses: { CSE: 22, 'CSE (AIML)': 14, AIML: 8, ECE: 6, BBA: 4 },
+  },
+  'pg-christ-sgpalya-hub': {
+    students: 46,
+    workers: 14,
+    courses: { BBA: 14, MBA: 12, Commerce: 10, Law: 6, BCA: 4 },
+  },
+  'pg-dsce-hills-residency': {
+    students: 42,
+    workers: 8,
+    courses: { CSE: 14, 'CSE (AIML)': 9, 'ISE / IT': 8, ECE: 6, Mechanical: 5 },
+  },
+  'pg-bit-vvpuram-stay': {
+    students: 36,
+    workers: 12,
+    courses: { CSE: 12, 'ISE / IT': 9, ECE: 7, BCA: 5, Commerce: 3 },
+  },
+};
+
+export const SEED_PROPERTIES: PGProperty[] = RAW_SEED_PROPERTIES.map((pg) => ({
+  ...pg,
+  residents: RESIDENT_PROFILES_BY_ID[pg.id] ?? {
+    students: 30,
+    workers: 10,
+    courses: { CSE: 10, 'CSE (AIML)': 6, ECE: 6, MBA: 4 },
+  },
+}));

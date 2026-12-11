@@ -5,6 +5,7 @@ import {
   computeBookingEstimate,
   computeBudgetMaxRent,
   computePartnerMetrics,
+  computeProfileMatch,
   createDefaultFilters,
   filterAndSortProperties,
   validatePartnerCredentials,
@@ -108,4 +109,76 @@ test('computePartnerMetrics summarizes active PGs, pending audits, and average s
   assert.equal(metrics.activePartnerPGs, 6);
   assert.equal(metrics.pendingAudits, 2);
   assert.ok(metrics.avgAuditScore >= 90);
+});
+
+test('computeProfileMatch calculates dynamic Student/Course and Worker match scores', () => {
+  const gokula = SEED_PROPERTIES.find((p) => p.id === 'pg-gokula-living');
+  assert.ok(gokula);
+
+  const cseStudentMatch = computeProfileMatch(gokula, {
+    fullName: 'Aarav',
+    email: '',
+    phone: '',
+    role: 'Student',
+    course: 'B.E. / B.Tech — Computer Science & Engineering',
+    gender: 'Male',
+    lookingFor: ['PG'],
+    bothOrAny: false,
+    expectedMoveIn: '2026-12-01',
+    targetBudget: '₹9,000 – ₹15,000/mo',
+  });
+  assert.equal(cseStudentMatch.exactCount, 16);
+  assert.equal(cseStudentMatch.statusCount, 46);
+  assert.match(cseStudentMatch.badgeLabel, /16 CSE Students · \d+% Match/);
+
+  const aimlStudentMatch = computeProfileMatch(gokula, {
+    fullName: 'Aarav',
+    email: '',
+    phone: '',
+    role: 'Student',
+    course: 'B.E. / B.Tech — CSE (AIML)',
+    gender: 'Male',
+    lookingFor: ['PG'],
+    bothOrAny: false,
+    expectedMoveIn: '2026-12-01',
+    targetBudget: '₹9,000 – ₹15,000/mo',
+  });
+  assert.equal(aimlStudentMatch.exactCount, 10);
+  assert.match(aimlStudentMatch.badgeLabel, /10 CSE \(AIML\) Students · \d+% Match/);
+
+  const workerMatch = computeProfileMatch(gokula, {
+    fullName: 'Rohan',
+    email: '',
+    phone: '',
+    role: 'Worker',
+    course: '',
+    gender: 'Male',
+    lookingFor: ['PG'],
+    bothOrAny: false,
+    expectedMoveIn: '2026-12-01',
+    targetBudget: '₹9,000 – ₹15,000/mo',
+  });
+  assert.equal(workerMatch.statusCount, 6);
+  assert.match(workerMatch.badgeLabel, /6 Working Professionals · \d+% Match/);
+});
+
+test('filterAndSortProperties sorts by profile_match descending', () => {
+  const prefs = { ...createDefaultFilters(30000), sortBy: 'profile_match' as const };
+  const workerProfile = {
+    fullName: 'Rohan',
+    email: '',
+    phone: '',
+    role: 'Worker' as const,
+    course: '',
+    gender: 'Male' as const,
+    lookingFor: ['PG' as const],
+    bothOrAny: false,
+    expectedMoveIn: '2026-12-01',
+    targetBudget: '₹15,000 – ₹22,000/mo' as const,
+  };
+  const sorted = filterAndSortProperties(SEED_PROPERTIES, 'msrit', prefs, false, workerProfile);
+  assert.ok(sorted.length >= 2);
+  const firstScore = computeProfileMatch(sorted[0], workerProfile).matchScore;
+  const secondScore = computeProfileMatch(sorted[1], workerProfile).matchScore;
+  assert.ok(firstScore >= secondScore);
 });
