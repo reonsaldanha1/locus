@@ -939,11 +939,19 @@ export const BENGALURU_WORKER_HUBS: { id: string; label: string; area: string; l
   { id: 'kengeri', label: 'Kengeri / Mysore Road', area: 'West Purple Line Metro Hub', lat: 12.9237, lng: 77.4987 },
 ];
 
+const REVERTED_TO_ORIGINAL_IMAGE_IDS = new Set([
+  'pg-gokula-living',
+  'pg-ramaiah-residency',
+  'pg-stanza-bel-road',
+]);
+
 export const SEED_PROPERTIES: PGProperty[] = RAW_SEED_PROPERTIES.map((pg) => {
   const base = COLLEGE_COORDS[pg.collegeId] ?? COLLEGE_COORDS.msrit;
   return {
     ...pg,
-    imageUrl: `/images/${pg.id}.jpg`,
+    imageUrl: REVERTED_TO_ORIGINAL_IMAGE_IDS.has(pg.id)
+      ? pg.imageUrl
+      : `/images/${pg.id}.jpg`,
     lat: Number((base.lat - pg.mapCoords.y * 0.00018).toFixed(5)),
     lng: Number((base.lng + pg.mapCoords.x * 0.00018).toFixed(5)),
     residents: RESIDENT_PROFILES_BY_ID[pg.id] ?? {
