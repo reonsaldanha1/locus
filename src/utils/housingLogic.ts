@@ -235,6 +235,19 @@ export function computeProfileMatch(
   };
 }
 
+function getRoomCapacity(sharing: SharingType): number {
+  switch (sharing) {
+    case 'Single':
+      return 1;
+    case '2-Sharing':
+      return 2;
+    case '3-Sharing':
+      return 3;
+    case '4+ Sharing':
+      return 4;
+  }
+}
+
 export function generateRoomsForProperty(
   property: PGProperty,
   profile: StudentProfile,
@@ -249,14 +262,20 @@ export function generateRoomsForProperty(
   const units: RoomUnit[] = [];
 
   property.roomOptions.forEach((opt, optIdx) => {
-    const roomsPerOption = opt.sharing === 'Single' ? 1 : 2;
+    const capacity = getRoomCapacity(opt.sharing);
+    // Max available beds in a single room with at least 1 roommate (or 1 for Single)
+    const maxPerRoom = opt.sharing === 'Single' ? 1 : Math.max(1, capacity - 1);
+    let remainingBeds = Math.max(1, opt.bedsLeft);
+    let roomIndex = 0;
 
-    for (let i = 0; i < roomsPerOption; i++) {
-      const floorNum = ((optIdx + i) % 3) + 1;
-      const roomNum = `${floorNum}0${optIdx * 2 + i + 1}`;
+    while (remainingBeds > 0) {
+      const bedsLeft = Math.min(maxPerRoom, remainingBeds);
+      remainingBeds -= bedsLeft;
+
+      const floorNum = ((optIdx + roomIndex) % 3) + 1;
+      const roomNum = `${floorNum}0${optIdx * 3 + roomIndex + 1}`;
       const floorLabel =
         floorNum === 1 ? '1st Floor' : floorNum === 2 ? '2nd Floor' : '3rd Floor';
-      const bedsLeft = Math.max(1, i === 0 ? opt.bedsLeft : Math.ceil(opt.bedsLeft / 2));
 
       if (opt.sharing === 'Single') {
         const score = Math.min(97, Math.max(72, baseMatch.matchScore - 2));
@@ -273,11 +292,18 @@ export function generateRoomsForProperty(
           matchLabel: `${score}% Match · Private Room`,
           isBestMatch: false,
         });
+        roomIndex += 1;
         continue;
       }
 
-      const isAlignedRoom = i === 0;
-      const fallbackCourse = topCourses[(optIdx + i) % Math.max(1, topCourses.length)] ?? 'CSE';
+      const existingOccupants = Math.max(1, capacity - bedsLeft);
+      const occupantNoun = existingOccupants === 1 ? 'Student' : 'Students';
+      const workerNoun =
+        existingOccupants === 1 ? 'Working Professional' : 'Working Professionals';
+
+      const isAlignedRoom = roomIndex === 0;
+      const fallbackCourse =
+        topCourses[(optIdx + roomIndex) % Math.max(1, topCourses.length)] ?? 'CSE';
       let occupantsSummary: string;
       let score: number;
       let matchLabel: string;
@@ -285,27 +311,27 @@ export function generateRoomsForProperty(
       if (role === 'Worker') {
         if (isAlignedRoom) {
           score = Math.min(98, Math.max(76, baseMatch.matchScore + 4));
-          occupantsSummary = '1 Working Professional · Quiet Tech Wing';
+          occupantsSummary = `${existingOccupants} ${workerNoun} · Quiet Tech Wing`;
           matchLabel = `${score}% Match · Working Professional`;
         } else {
           score = Math.max(62, baseMatch.matchScore - 9);
-          occupantsSummary = `1 ${fallbackCourse} Student`;
+          occupantsSummary = `${existingOccupants} ${fallbackCourse} ${occupantNoun}`;
           matchLabel = `${score}% Match · Mixed Wing`;
         }
       } else if (isAlignedRoom && mappedCourse && baseMatch.exactCount > 0) {
         score = Math.min(99, Math.max(82, baseMatch.matchScore + 4));
-        occupantsSummary = `1 ${mappedCourse.shortLabel} Student · Same Course`;
+        occupantsSummary = `${existingOccupants} ${mappedCourse.shortLabel} ${occupantNoun} · Same Course`;
         matchLabel = `${score}% Match · Same Course (${mappedCourse.shortLabel})`;
       } else if (isAlignedRoom) {
         score = Math.min(95, Math.max(74, baseMatch.matchScore + 2));
-        occupantsSummary = `1 ${fallbackCourse} Student · Study-friendly`;
+        occupantsSummary = `${existingOccupants} ${fallbackCourse} ${occupantNoun} · Study-friendly`;
         matchLabel = `${score}% Match · Student Wing`;
       } else {
         score = Math.max(64, baseMatch.matchScore - 8);
         occupantsSummary =
           property.residents && property.residents.workers >= 12
-            ? '1 Working Professional'
-            : `1 ${fallbackCourse} Student`;
+            ? `${existingOccupants} ${workerNoun}`
+            : `${existingOccupants} ${fallbackCourse} ${occupantNoun}`;
         matchLabel = `${score}% Match`;
       }
 
@@ -322,6 +348,8 @@ export function generateRoomsForProperty(
         matchLabel,
         isBestMatch: false,
       });
+
+      roomIndex += 1;
     }
   });
 

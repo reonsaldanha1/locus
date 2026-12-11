@@ -204,3 +204,41 @@ test('generateRoomsForProperty returns profile-matched rooms sorted by matchScor
   assert.ok(rooms[0].matchScore >= rooms[1].matchScore);
   assert.match(rooms[0].matchLabel, /CSE \(AIML\)/);
 });
+
+test('generateRoomsForProperty enforces realistic room capacity across all seed PGs', () => {
+  const profile = {
+    fullName: 'Aarav',
+    email: '',
+    phone: '',
+    role: 'Student' as const,
+    course: 'B.E. / B.Tech — Computer Science & Engineering',
+    gender: 'Male' as const,
+    lookingFor: ['PG' as const],
+    bothOrAny: false,
+    expectedMoveIn: '2026-12-01',
+    targetBudget: '₹9,000 – ₹15,000/mo' as const,
+  };
+
+  for (const pg of SEED_PROPERTIES) {
+    const rooms = generateRoomsForProperty(pg, profile);
+    for (const opt of pg.roomOptions) {
+      const matching = rooms.filter((r) => r.sharing === opt.sharing);
+      const maxPerRoom =
+        opt.sharing === 'Single'
+          ? 1
+          : opt.sharing === '2-Sharing'
+            ? 1
+            : opt.sharing === '3-Sharing'
+              ? 2
+              : 3;
+      const totalBeds = matching.reduce((sum, r) => sum + r.bedsLeft, 0);
+      assert.equal(totalBeds, opt.bedsLeft, `${pg.id} ${opt.sharing} sum mismatch`);
+      for (const room of matching) {
+        assert.ok(
+          room.bedsLeft >= 1 && room.bedsLeft <= maxPerRoom,
+          `${pg.id} ${room.roomNumber} (${room.sharing}) has invalid bedsLeft=${room.bedsLeft}`,
+        );
+      }
+    }
+  }
+});
