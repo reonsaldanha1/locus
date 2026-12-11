@@ -79,6 +79,20 @@ export interface RoomOption {
   bedsLeft: number;
 }
 
+export interface RoomUnit {
+  id: string;
+  roomNumber: string;
+  floorLabel: string;
+  sharing: SharingType;
+  monthlyRent: number;
+  deposit: number;
+  bedsLeft: number;
+  occupantsSummary: string;
+  matchScore: number;
+  matchLabel: string;
+  isBestMatch: boolean;
+}
+
 export interface ResidentBreakdown {
   students: number;
   workers: number;
@@ -144,6 +158,7 @@ export interface BookingRequest {
   studentEmail: string;
   studentPhone: string;
   sharing: SharingType;
+  roomNumber?: string;
   monthlyRent: number;
   deposit: number;
   moveInDate: string;

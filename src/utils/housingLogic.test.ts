@@ -8,6 +8,7 @@ import {
   computeProfileMatch,
   createDefaultFilters,
   filterAndSortProperties,
+  generateRoomsForProperty,
   validatePartnerCredentials,
   validateStep1Profile,
 } from './housingLogic';
@@ -181,4 +182,25 @@ test('filterAndSortProperties sorts by profile_match descending', () => {
   const firstScore = computeProfileMatch(sorted[0], workerProfile).matchScore;
   const secondScore = computeProfileMatch(sorted[1], workerProfile).matchScore;
   assert.ok(firstScore >= secondScore);
+});
+
+test('generateRoomsForProperty returns profile-matched rooms sorted by matchScore', () => {
+  const gokula = SEED_PROPERTIES.find((p) => p.id === 'pg-gokula-living');
+  assert.ok(gokula);
+  const rooms = generateRoomsForProperty(gokula, {
+    fullName: 'Aarav',
+    email: '',
+    phone: '',
+    role: 'Student',
+    course: 'B.E. / B.Tech — CSE (AIML)',
+    gender: 'Male',
+    lookingFor: ['PG'],
+    bothOrAny: false,
+    expectedMoveIn: '2026-12-01',
+    targetBudget: '₹9,000 – ₹15,000/mo',
+  });
+  assert.ok(rooms.length >= 2);
+  assert.equal(rooms[0].isBestMatch, true);
+  assert.ok(rooms[0].matchScore >= rooms[1].matchScore);
+  assert.match(rooms[0].matchLabel, /CSE \(AIML\)/);
 });

@@ -2,6 +2,7 @@ import type {
   BudgetTier,
   FilterPreferences,
   PGProperty,
+  RoomUnit,
   SharingType,
   StudentProfile,
 } from '../types/locus';
@@ -232,6 +233,103 @@ export function computeProfileMatch(
     shortCourseLabel: null,
     badgeLabel: `${statusCount} Students · ${matchScore}% Match`,
   };
+}
+
+export function generateRoomsForProperty(
+  property: PGProperty,
+  profile: StudentProfile,
+): RoomUnit[] {
+  const baseMatch = computeProfileMatch(property, profile);
+  const role = profile.role ?? 'Student';
+  const mappedCourse = mapCourseToResidentKey(profile.course);
+  const topCourses = Object.entries(property.residents?.courses ?? { CSE: 10, ECE: 6 })
+    .sort((a, b) => b[1] - a[1])
+    .map(([k]) => k);
+
+  const units: RoomUnit[] = [];
+
+  property.roomOptions.forEach((opt, optIdx) => {
+    const roomsPerOption = opt.sharing === 'Single' ? 1 : 2;
+
+    for (let i = 0; i < roomsPerOption; i++) {
+      const floorNum = ((optIdx + i) % 3) + 1;
+      const roomNum = `${floorNum}0${optIdx * 2 + i + 1}`;
+      const floorLabel =
+        floorNum === 1 ? '1st Floor' : floorNum === 2 ? '2nd Floor' : '3rd Floor';
+      const bedsLeft = Math.max(1, i === 0 ? opt.bedsLeft : Math.ceil(opt.bedsLeft / 2));
+
+      if (opt.sharing === 'Single') {
+        const score = Math.min(97, Math.max(72, baseMatch.matchScore - 2));
+        units.push({
+          id: `${property.id}-r-${roomNum}`,
+          roomNumber: `Room ${roomNum}`,
+          floorLabel,
+          sharing: opt.sharing,
+          monthlyRent: opt.monthlyRent,
+          deposit: opt.deposit,
+          bedsLeft,
+          occupantsSummary: 'Private Suite · No Roommate',
+          matchScore: score,
+          matchLabel: `${score}% Match · Private Room`,
+          isBestMatch: false,
+        });
+        continue;
+      }
+
+      const isAlignedRoom = i === 0;
+      const fallbackCourse = topCourses[(optIdx + i) % Math.max(1, topCourses.length)] ?? 'CSE';
+      let occupantsSummary: string;
+      let score: number;
+      let matchLabel: string;
+
+      if (role === 'Worker') {
+        if (isAlignedRoom) {
+          score = Math.min(98, Math.max(76, baseMatch.matchScore + 4));
+          occupantsSummary = '1 Working Professional · Quiet Tech Wing';
+          matchLabel = `${score}% Match · Working Professional`;
+        } else {
+          score = Math.max(62, baseMatch.matchScore - 9);
+          occupantsSummary = `1 ${fallbackCourse} Student`;
+          matchLabel = `${score}% Match · Mixed Wing`;
+        }
+      } else if (isAlignedRoom && mappedCourse && baseMatch.exactCount > 0) {
+        score = Math.min(99, Math.max(82, baseMatch.matchScore + 4));
+        occupantsSummary = `1 ${mappedCourse.shortLabel} Student · Same Course`;
+        matchLabel = `${score}% Match · Same Course (${mappedCourse.shortLabel})`;
+      } else if (isAlignedRoom) {
+        score = Math.min(95, Math.max(74, baseMatch.matchScore + 2));
+        occupantsSummary = `1 ${fallbackCourse} Student · Study-friendly`;
+        matchLabel = `${score}% Match · Student Wing`;
+      } else {
+        score = Math.max(64, baseMatch.matchScore - 8);
+        occupantsSummary =
+          property.residents && property.residents.workers >= 12
+            ? '1 Working Professional'
+            : `1 ${fallbackCourse} Student`;
+        matchLabel = `${score}% Match`;
+      }
+
+      units.push({
+        id: `${property.id}-r-${roomNum}`,
+        roomNumber: `Room ${roomNum}`,
+        floorLabel,
+        sharing: opt.sharing,
+        monthlyRent: opt.monthlyRent,
+        deposit: opt.deposit,
+        bedsLeft,
+        occupantsSummary,
+        matchScore: score,
+        matchLabel,
+        isBestMatch: false,
+      });
+    }
+  });
+
+  const sorted = units.sort((a, b) => b.matchScore - a.matchScore);
+  if (sorted.length > 0) {
+    sorted[0] = { ...sorted[0], isBestMatch: true };
+  }
+  return sorted;
 }
 
 export interface BookingEstimate {

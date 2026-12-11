@@ -1,4 +1,5 @@
 import {
+  BedDouble,
   Calendar,
   CheckCircle2,
   MapPin,
@@ -7,7 +8,7 @@ import {
   Utensils,
   X,
 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import {
   AMENITY_LABELS,
   FOOD_POLICY_LABELS,
@@ -20,7 +21,12 @@ import type {
   SharingType,
   StudentProfile,
 } from '../types/locus';
-import { computeBookingEstimate, formatINR } from '../utils/housingLogic';
+import {
+  computeBookingEstimate,
+  computeProfileMatch,
+  formatINR,
+  generateRoomsForProperty,
+} from '../utils/housingLogic';
 
 interface PropertyBookingModalProps {
   property: PGProperty | null;
@@ -58,12 +64,29 @@ export function PropertyBookingModal({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState<BookingRequest | null>(null);
+  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+
+  const profileMatch = useMemo(
+    () => (property ? computeProfileMatch(property, studentProfile) : null),
+    [property, studentProfile],
+  );
+
+  const allRooms = useMemo(
+    () => (property ? generateRoomsForProperty(property, studentProfile) : []),
+    [property, studentProfile],
+  );
 
   if (!property) return null;
 
   const activeSharing = property.roomOptions.some((r) => r.sharing === selectedSharing)
     ? selectedSharing
     : property.roomOptions[0]?.sharing ?? '2-Sharing';
+
+  const roomsForOccupancy = allRooms.filter((r) => r.sharing === activeSharing);
+  const selectedRoom =
+    roomsForOccupancy.find((r) => r.id === selectedRoomId) ??
+    roomsForOccupancy[0] ??
+    allRooms[0];
 
   const estimate = computeBookingEstimate(property, activeSharing);
 
@@ -99,6 +122,7 @@ export function PropertyBookingModal({
           studentEmail: studentEmail.trim(),
           studentPhone: studentPhone.trim(),
           sharing: activeSharing,
+          roomNumber: selectedRoom?.roomNumber,
           moveInDate,
           visitSlot: bookingKind === 'schedule_visit' ? visitSlot : undefined,
           kind: bookingKind,
@@ -130,6 +154,7 @@ export function PropertyBookingModal({
         studentEmail: studentEmail.trim(),
         studentPhone: studentPhone.trim(),
         sharing: activeSharing,
+        roomNumber: selectedRoom?.roomNumber,
         monthlyRent: roomOpt ? roomOpt.monthlyRent : property.startingRent,
         deposit: roomOpt ? roomOpt.deposit : property.deposit,
         moveInDate,
@@ -154,34 +179,45 @@ export function PropertyBookingModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 sm:p-5 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 sm:p-5 backdrop-blur-[2px] dark:bg-black/75"
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
     >
-      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:border dark:border-white/15 dark:bg-[#0a0a0f]">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-white/10">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               <span
                 className={`inline-flex items-center gap-1 ${
                   property.verificationTier === 'college_owned'
-                    ? 'font-bold text-[#36338B]'
+                    ? 'font-bold text-[#36338B] dark:text-indigo-400'
                     : property.verificationTier === 'college_verified'
-                      ? 'font-bold text-emerald-800'
-                      : 'font-semibold text-slate-600'
+                      ? 'font-bold text-emerald-800 dark:text-emerald-400'
+                      : 'font-semibold text-slate-600 dark:text-slate-400'
                 }`}
               >
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{VERIFICATION_TIER_LABELS[property.verificationTier]}</span>
               </span>
-              <span className="text-slate-300" aria-hidden="true">
+              <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
                 ·
               </span>
-              <span className="text-slate-600 tabular-nums">Audit {property.auditScore}/100</span>
+              <span className="text-slate-600 dark:text-slate-400 tabular-nums">Audit {property.auditScore}/100</span>
+              {profileMatch && (
+                <>
+                  <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#36338B]/20 bg-[#36338B]/8 px-2 py-0.5 text-[11px] font-semibold text-[#36338B] dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-300">
+                    <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    {profileMatch.badgeLabel}
+                  </span>
+                </>
+              )}
             </div>
-            <h2 id="booking-modal-title" className="truncate text-lg font-bold text-slate-900">
+            <h2 id="booking-modal-title" className="truncate text-lg font-bold text-slate-900 dark:text-white">
               {property.name}
             </h2>
           </div>
@@ -190,7 +226,7 @@ export function PropertyBookingModal({
             type="button"
             onClick={onClose}
             aria-label="Close property details"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/10 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -199,49 +235,52 @@ export function PropertyBookingModal({
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
           {confirmedBooking ? (
-            <div className="mx-auto max-w-lg rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6 text-center">
+            <div className="mx-auto max-w-lg rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6 text-center dark:border-emerald-500/30 dark:bg-emerald-500/10">
               <CheckCircle2
-                className="mx-auto h-12 w-12 text-emerald-700"
+                className="mx-auto h-12 w-12 text-emerald-700 dark:text-emerald-400"
                 aria-hidden="true"
               />
-              <h3 className="mt-3 text-xl font-bold text-slate-900">
+              <h3 className="mt-3 text-xl font-bold text-slate-900 dark:text-white">
                 {confirmedBooking.kind === 'reserve_bed'
                   ? 'Bed Reservation Confirmed'
                   : 'Campus Visit Scheduled'}
               </h3>
-              <p className="mt-1.5 text-sm text-slate-600">
+              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
                 Booking Reference{' '}
-                <span className="font-mono font-bold text-slate-900">
+                <span className="font-mono font-bold text-slate-900 dark:text-white">
                   {confirmedBooking.id.toUpperCase()}
                 </span>
               </p>
 
-              <div className="mt-5 space-y-2.5 rounded-xl border border-slate-200 bg-white p-4 text-left text-xs">
+              <div className="mt-5 space-y-2.5 rounded-xl border border-slate-200 bg-white p-4 text-left text-xs dark:border-white/15 dark:bg-[#12121a]">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Property</span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="text-slate-500 dark:text-slate-400">Property</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">
                     {confirmedBooking.propertyName}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Occupancy</span>
-                  <span className="font-semibold text-slate-900">{confirmedBooking.sharing}</span>
+                  <span className="text-slate-500 dark:text-slate-400">Room &amp; Occupancy</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">
+                    {confirmedBooking.roomNumber ? `${confirmedBooking.roomNumber} · ` : ''}
+                    {confirmedBooking.sharing}
+                  </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Monthly Rent</span>
-                  <span className="font-mono font-bold text-slate-900 tabular-nums">
+                  <span className="text-slate-500 dark:text-slate-400">Monthly Rent</span>
+                  <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
                     {formatINR(confirmedBooking.monthlyRent)}/mo
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Brokerage Fee</span>
-                  <span className="font-semibold text-emerald-700">₹0 (Zero Brokerage)</span>
+                  <span className="text-slate-500 dark:text-slate-400">Brokerage Fee</span>
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">₹0 (Zero Brokerage)</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">
+                  <span className="text-slate-500 dark:text-slate-400">
                     {confirmedBooking.kind === 'reserve_bed' ? 'Move-In Date' : 'Visit Slot'}
                   </span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-slate-900 dark:text-white">
                     {confirmedBooking.kind === 'reserve_bed'
                       ? confirmedBooking.moveInDate
                       : confirmedBooking.visitSlot}
@@ -256,14 +295,14 @@ export function PropertyBookingModal({
                     onClose();
                     onViewBookings();
                   }}
-                  className="h-11 rounded-xl bg-[#36338B] px-5 text-sm font-semibold text-white hover:bg-[#29266E] cursor-pointer"
+                  className="h-11 rounded-xl bg-[#36338B] px-5 text-sm font-semibold text-white hover:bg-[#29266E] dark:bg-indigo-600 dark:hover:bg-indigo-500 cursor-pointer"
                 >
                   View My Bookings
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="h-11 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="h-11 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:hover:bg-white/10 cursor-pointer"
                 >
                   Back to Map
                 </button>
@@ -273,7 +312,7 @@ export function PropertyBookingModal({
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               {/* Left Property Info */}
               <div className="space-y-5 lg:col-span-6">
-                <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-white/10 dark:bg-white/5">
                   <img
                     src={property.imageUrl}
                     alt={property.name}
@@ -283,15 +322,15 @@ export function PropertyBookingModal({
                 </div>
 
                 <div>
-                  <p className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                    <MapPin className="h-3.5 w-3.5 text-[#36338B]" aria-hidden="true" />
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <MapPin className="h-3.5 w-3.5 text-[#36338B] dark:text-indigo-400" aria-hidden="true" />
                     {property.address} · {property.distanceMeters}m from {property.gateLabel}
                   </p>
-                  <p className="mt-2 text-xs text-slate-600">
-                    <span className="font-semibold text-slate-800">Curfew &amp; Access:</span>{' '}
+                  <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">Curfew &amp; Access:</span>{' '}
                     {property.curfewPolicy}
                   </p>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-600">
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
                     <Utensils className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
                     <span>
                       {property.foodPolicy.map((f) => FOOD_POLICY_LABELS[f]).join(' · ')}
@@ -300,13 +339,13 @@ export function PropertyBookingModal({
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-bold tracking-wide text-slate-700 uppercase">
+                  <h3 className="text-xs font-bold tracking-wide text-slate-700 uppercase dark:text-slate-300">
                     Highlights
                   </h3>
-                  <ul className="mt-2 space-y-1.5 text-xs text-slate-700">
+                  <ul className="mt-2 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
                     {property.highlights.map((h) => (
                       <li key={h} className="flex items-center gap-2">
-                        <Sparkles className="h-3.5 w-3.5 text-[#36338B]" aria-hidden="true" />
+                        <Sparkles className="h-3.5 w-3.5 text-[#36338B] dark:text-indigo-400" aria-hidden="true" />
                         <span>{h}</span>
                       </li>
                     ))}
@@ -314,10 +353,10 @@ export function PropertyBookingModal({
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-bold tracking-wide text-slate-700 uppercase">
+                  <h3 className="text-xs font-bold tracking-wide text-slate-700 uppercase dark:text-slate-300">
                     Included Amenities
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                     {property.amenities.map((a) => AMENITY_LABELS[a]).join(' · ')}
                   </p>
                 </div>
@@ -326,7 +365,7 @@ export function PropertyBookingModal({
               {/* Right Booking Configurator */}
               <form onSubmit={handleSubmit} noValidate className="space-y-4 lg:col-span-6">
                 <div>
-                  <span className="block text-xs font-bold tracking-wide text-slate-700 uppercase">
+                  <span className="block text-xs font-bold tracking-wide text-slate-700 uppercase dark:text-slate-300">
                     1. Select Room Occupancy
                   </span>
                   <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -336,19 +375,23 @@ export function PropertyBookingModal({
                         <button
                           key={opt.sharing}
                           type="button"
-                          onClick={() => setSelectedSharing(opt.sharing)}
+                          onClick={() => {
+                            setSelectedSharing(opt.sharing);
+                            const matchingRoom = allRooms.find((r) => r.sharing === opt.sharing);
+                            if (matchingRoom) setSelectedRoomId(matchingRoom.id);
+                          }}
                           aria-pressed={active}
                           className={`rounded-xl border p-3 text-left transition-colors cursor-pointer ${
                             active
-                              ? 'border-[#36338B] bg-[#36338B]/[0.06] ring-1 ring-[#36338B]'
-                              : 'border-slate-200 bg-white hover:bg-slate-50'
+                              ? 'border-[#36338B] bg-[#36338B]/[0.06] ring-1 ring-[#36338B] dark:border-indigo-400 dark:bg-indigo-500/15 dark:ring-indigo-400'
+                              : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-white/15 dark:bg-[#12121a] dark:hover:bg-white/5'
                           }`}
                         >
-                          <p className="text-xs font-bold text-slate-900">{opt.sharing}</p>
-                          <p className="mt-0.5 font-mono text-sm font-bold text-[#36338B] tabular-nums">
+                          <p className="text-xs font-bold text-slate-900 dark:text-white">{opt.sharing}</p>
+                          <p className="mt-0.5 font-mono text-sm font-bold text-[#36338B] dark:text-indigo-300 tabular-nums">
                             {formatINR(opt.monthlyRent)}
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
                             {opt.bedsLeft} {opt.bedsLeft === 1 ? 'bed' : 'beds'} left
                           </p>
                         </button>
@@ -357,18 +400,68 @@ export function PropertyBookingModal({
                   </div>
                 </div>
 
+                {/* 2. Select Specific Room (Profile Matched) */}
                 <div>
-                  <span className="block text-xs font-bold tracking-wide text-slate-700 uppercase">
-                    2. Booking Mode
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="block text-xs font-bold tracking-wide text-slate-700 uppercase dark:text-slate-300">
+                      2. Select Room (Profile Matched)
+                    </span>
+                    <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      {roomsForOccupancy.length} available
+                    </span>
+                  </div>
+                  <div className="mt-2 space-y-2">
+                    {roomsForOccupancy.map((room) => {
+                      const isRoomSelected = selectedRoom?.id === room.id;
+                      return (
+                        <button
+                          key={room.id}
+                          type="button"
+                          onClick={() => setSelectedRoomId(room.id)}
+                          aria-pressed={isRoomSelected}
+                          className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors cursor-pointer ${
+                            isRoomSelected
+                              ? 'border-[#36338B] bg-[#36338B]/[0.06] ring-1 ring-[#36338B] dark:border-indigo-400 dark:bg-indigo-500/15 dark:ring-indigo-400'
+                              : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-white/15 dark:bg-[#12121a] dark:hover:bg-white/5'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
+                                <BedDouble className="h-3.5 w-3.5 text-[#36338B] dark:text-indigo-400" aria-hidden="true" />
+                                {room.roomNumber} · {room.floorLabel}
+                              </span>
+                              <span className="inline-flex items-center gap-1 rounded-full border border-[#36338B]/20 bg-[#36338B]/8 px-2 py-0.5 text-[10px] font-semibold text-[#36338B] dark:border-indigo-400/30 dark:bg-indigo-500/20 dark:text-indigo-300">
+                                <Sparkles className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                                {room.matchLabel}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
+                              {room.occupantsSummary} · {room.bedsLeft}{' '}
+                              {room.bedsLeft === 1 ? 'bed' : 'beds'} left
+                            </p>
+                          </div>
+                          <span className="font-mono text-xs font-bold text-slate-900 dark:text-white tabular-nums shrink-0">
+                            {formatINR(room.monthlyRent)}/mo
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <span className="block text-xs font-bold tracking-wide text-slate-700 uppercase dark:text-slate-300">
+                    3. Booking Mode
                   </span>
-                  <div className="mt-2 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+                  <div className="mt-2 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1 dark:bg-black dark:border dark:border-white/10">
                     <button
                       type="button"
                       onClick={() => setBookingKind('reserve_bed')}
                       className={`h-10 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         bookingKind === 'reserve_bed'
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-white text-slate-900 shadow-xs dark:bg-indigo-600 dark:text-white'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                       }`}
                     >
                       Reserve Bed Instantly
@@ -378,8 +471,8 @@ export function PropertyBookingModal({
                       onClick={() => setBookingKind('schedule_visit')}
                       className={`h-10 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         bookingKind === 'schedule_visit'
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-white text-slate-900 shadow-xs dark:bg-indigo-600 dark:text-white'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                       }`}
                     >
                       Schedule Visit First
@@ -389,7 +482,7 @@ export function PropertyBookingModal({
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="bk-name" className="block text-xs font-semibold text-slate-700">
+                    <label htmlFor="bk-name" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Student Name <span className="text-rose-600">*</span>
                     </label>
                     <input
@@ -398,11 +491,11 @@ export function PropertyBookingModal({
                       value={studentName}
                       onChange={(e) => setStudentName(e.target.value)}
                       placeholder="Full name"
-                      className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none"
+                      className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
                     />
                   </div>
                   <div>
-                    <label htmlFor="bk-phone" className="block text-xs font-semibold text-slate-700">
+                    <label htmlFor="bk-phone" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Mobile Number <span className="text-rose-600">*</span>
                     </label>
                     <input
@@ -411,14 +504,14 @@ export function PropertyBookingModal({
                       value={studentPhone}
                       onChange={(e) => setStudentPhone(e.target.value)}
                       placeholder="+91 98450 00000"
-                      className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none"
+                      className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="bk-email" className="block text-xs font-semibold text-slate-700">
+                    <label htmlFor="bk-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Student Email <span className="text-rose-600">*</span>
                     </label>
                     <input
@@ -427,13 +520,13 @@ export function PropertyBookingModal({
                       value={studentEmail}
                       onChange={(e) => setStudentEmail(e.target.value)}
                       placeholder="student@college.edu"
-                      className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none"
+                      className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
                     />
                   </div>
 
                   {bookingKind === 'reserve_bed' ? (
                     <div>
-                      <label htmlFor="bk-date" className="block text-xs font-semibold text-slate-700">
+                      <label htmlFor="bk-date" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Move-In Date <span className="text-rose-600">*</span>
                       </label>
                       <input
@@ -441,19 +534,19 @@ export function PropertyBookingModal({
                         type="date"
                         value={moveInDate}
                         onChange={(e) => setMoveInDate(e.target.value)}
-                        className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none"
+                        className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:focus:border-indigo-400"
                       />
                     </div>
                   ) : (
                     <div>
-                      <label htmlFor="bk-slot" className="block text-xs font-semibold text-slate-700">
+                      <label htmlFor="bk-slot" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Preferred Visit Slot
                       </label>
                       <select
                         id="bk-slot"
                         value={visitSlot}
                         onChange={(e) => setVisitSlot(e.target.value)}
-                        className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none"
+                        className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:focus:border-indigo-400"
                       >
                         {VISIT_SLOTS.map((slot) => (
                           <option key={slot} value={slot}>
@@ -466,26 +559,29 @@ export function PropertyBookingModal({
                 </div>
 
                 {/* Transparent Pricing Summary */}
-                <div className="rounded-xl border border-slate-200 bg-[#F8F9FC] p-4 text-xs">
-                  <div className="flex justify-between text-slate-600">
-                    <span>Monthly Rent ({activeSharing})</span>
-                    <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                <div className="rounded-xl border border-slate-200 bg-[#F8F9FC] p-4 text-xs dark:border-white/10 dark:bg-[#12121a]">
+                  <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                    <span>
+                      Monthly Rent ({selectedRoom ? `${selectedRoom.roomNumber} · ` : ''}
+                      {activeSharing})
+                    </span>
+                    <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums">
                       {formatINR(estimate.monthlyRent)}
                     </span>
                   </div>
-                  <div className="mt-1.5 flex justify-between text-slate-600">
+                  <div className="mt-1.5 flex justify-between text-slate-600 dark:text-slate-400">
                     <span>Refundable Security Deposit</span>
-                    <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                    <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums">
                       {formatINR(estimate.deposit)}
                     </span>
                   </div>
-                  <div className="mt-1.5 flex justify-between text-emerald-700 font-semibold">
+                  <div className="mt-1.5 flex justify-between text-emerald-700 dark:text-emerald-400 font-semibold">
                     <span>LOCUS Brokerage Fee</span>
                     <span className="tabular-nums">
                       ₹0 (Saved {formatINR(estimate.brokerageSaved)})
                     </span>
                   </div>
-                  <div className="mt-2.5 flex justify-between border-t border-slate-200 pt-2.5 text-sm font-bold text-slate-900">
+                  <div className="mt-2.5 flex justify-between border-t border-slate-200 pt-2.5 text-sm font-bold text-slate-900 dark:border-white/10 dark:text-white">
                     <span>Total Due at Move-In</span>
                     <span className="font-mono tabular-nums">
                       {formatINR(estimate.totalMoveInDue)}
@@ -502,7 +598,7 @@ export function PropertyBookingModal({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#36338B] px-5 text-sm font-semibold text-white hover:bg-[#29266E] transition-colors cursor-pointer disabled:opacity-60"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#36338B] px-5 text-sm font-semibold text-white hover:bg-[#29266E] dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors cursor-pointer disabled:opacity-60"
                 >
                   <Calendar className="h-4 w-4" aria-hidden="true" />
                   <span>
