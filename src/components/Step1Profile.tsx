@@ -1,5 +1,16 @@
-import { ArrowRight, Briefcase, Check, GraduationCap, Lock, Radar, ShieldCheck, Wallet } from 'lucide-react';
+import {
+  ArrowRight,
+  Briefcase,
+  Check,
+  GraduationCap,
+  Languages,
+  Lock,
+  Radar,
+  ShieldCheck,
+  Wallet,
+} from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { LANGUAGE_OPTIONS } from '../data/locusData';
 import type {
   AccommodationInterest,
   BudgetTier,
@@ -115,6 +126,13 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
     }
   };
 
+  const toggleLanguage = (lang: string) => {
+    const current = profile.languages ?? [];
+    const exists = current.includes(lang);
+    const next = exists ? current.filter((l) => l !== lang) : [...current, lang];
+    onChange({ ...profile, languages: next });
+  };
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const validationErrors = validateStep1Profile(profile);
@@ -134,6 +152,7 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
       phone: '+91 98450 11223',
       role: 'Student',
       course: 'B.E. / B.Tech — Computer Science & Engineering',
+      languages: ['English', 'Kannada'],
       gender: 'Male',
       lookingFor: ['PG', 'Hostel'],
       bothOrAny: true,
@@ -345,6 +364,39 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                     </optgroup>
                   ))}
                 </select>
+              </div>
+            </div>
+
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  <Languages className="h-4 w-4 text-[#36338B] dark:text-indigo-400" aria-hidden="true" />
+                  Language Preference{' '}
+                  <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                    (matches roommates &amp; PGs)
+                  </span>
+                </span>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {LANGUAGE_OPTIONS.map((lang) => {
+                  const active = (profile.languages ?? []).includes(lang);
+                  return (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => toggleLanguage(lang)}
+                      aria-pressed={active}
+                      className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-500 dark:bg-indigo-600'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-white/15 dark:bg-[#12121a] dark:text-slate-300 dark:hover:border-white/25 dark:hover:bg-white/5'
+                      }`}
+                    >
+                      {active && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                      <span>{lang}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

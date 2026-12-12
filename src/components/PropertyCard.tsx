@@ -2,6 +2,7 @@ import {
   Bookmark,
   Building2,
   Check,
+  Languages,
   MapPin,
   Scale,
   ShieldCheck,
@@ -157,7 +158,7 @@ export function PropertyCard({
             </div>
 
             {profileMatch && (
-              <div className="mt-2.5">
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                 <span
                   data-testid={`profile-match-${property.id}`}
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#36338B]/20 bg-[#36338B]/8 px-2.5 py-1 text-[11px] font-semibold text-[#36338B] dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-300"
@@ -165,6 +166,15 @@ export function PropertyCard({
                   <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
                   <span>{profileMatch.badgeLabel}</span>
                 </span>
+                {profileMatch.languageBadgeLabel && (
+                  <span
+                    data-testid={`language-match-${property.id}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-emerald-700/20 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                  >
+                    <Languages className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>{profileMatch.languageBadgeLabel}</span>
+                  </span>
+                )}
               </div>
             )}
 

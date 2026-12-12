@@ -279,3 +279,29 @@ test('filterAndSortProperties sorts PGs nearest to worker userLocation across al
       getPropertyDistanceMeters(nearest[1], koramangalaLocation),
   );
 });
+
+test('computeProfileMatch and generateRoomsForProperty incorporate language preferences', () => {
+  const gokula = SEED_PROPERTIES.find((p) => p.id === 'pg-gokula-living');
+  assert.ok(gokula);
+  const profile = {
+    fullName: 'Aarav',
+    email: '',
+    phone: '',
+    role: 'Student' as const,
+    course: 'B.E. / B.Tech — Computer Science & Engineering',
+    languages: ['Kannada', 'Tamil'],
+    gender: 'Male' as const,
+    lookingFor: ['PG' as const],
+    bothOrAny: false,
+    expectedMoveIn: '2026-12-01',
+    targetBudget: '₹9,000 – ₹15,000/mo' as const,
+  };
+  const match = computeProfileMatch(gokula, profile);
+  assert.equal(match.matchedLanguage, 'Kannada');
+  assert.equal(match.languageCount, 20);
+  assert.equal(match.languageBadgeLabel, '20 Kannada speakers');
+
+  const rooms = generateRoomsForProperty(gokula, profile);
+  assert.match(rooms[0].matchLabel, /Kannada/);
+  assert.match(rooms[0].occupantsSummary, /Speaks Kannada/);
+});

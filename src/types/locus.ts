@@ -20,6 +20,7 @@ export interface StudentProfile {
   phone: string;
   role?: OccupantRole;
   course?: string;
+  languages?: string[];
   gender: GenderOption;
   lookingFor: AccommodationInterest[];
   bothOrAny: boolean;
@@ -106,6 +107,7 @@ export interface ResidentBreakdown {
   students: number;
   workers: number;
   courses: Record<string, number>;
+  languages?: Record<string, number>;
 }
 
 export interface PGProperty {

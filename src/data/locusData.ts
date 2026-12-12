@@ -821,101 +821,131 @@ const RAW_SEED_PROPERTIES: PGProperty[] = [
   },
 ];
 
+export const LANGUAGE_OPTIONS = [
+  'English',
+  'Hindi',
+  'Kannada',
+  'Tamil',
+  'Telugu',
+  'Malayalam',
+  'Marathi',
+  'Bengali',
+] as const;
+
 const RESIDENT_PROFILES_BY_ID: Record<string, ResidentBreakdown> = {
   'pg-gokula-living': {
     students: 46,
     workers: 6,
     courses: { CSE: 16, 'CSE (AIML)': 10, AIML: 6, 'ISE / IT': 8, ECE: 4, Mechanical: 2 },
+    languages: { English: 44, Kannada: 20, Hindi: 22, Telugu: 14, Tamil: 9, Malayalam: 8 },
   },
   'pg-aryabhatta-hostel': {
     students: 64,
     workers: 2,
     courses: { CSE: 20, 'CSE (AIML)': 14, ECE: 12, Mechanical: 10, Civil: 4, EEE: 4 },
+    languages: { English: 58, Kannada: 32, Hindi: 26, Telugu: 16, Tamil: 12, Marathi: 6 },
   },
   'pg-ramaiah-residency': {
     students: 34,
     workers: 18,
     courses: { CSE: 12, 'CSE (AIML)': 8, AIML: 6, 'ISE / IT': 5, MBA: 3, 'Software Engineers': 14 },
+    languages: { English: 48, Hindi: 28, Kannada: 16, Malayalam: 14, Tamil: 10, Bengali: 6 },
   },
   'pg-stanza-bel-road': {
     students: 28,
     workers: 16,
     courses: { CSE: 9, AIML: 6, 'ISE / IT': 5, MBA: 4, Design: 4, 'Software Engineers': 12 },
+    languages: { English: 42, Hindi: 24, Kannada: 14, Tamil: 11, Telugu: 9, Marathi: 7 },
   },
   'pg-north-point-hostel': {
     students: 52,
     workers: 4,
     courses: { CSE: 14, ECE: 14, Mechanical: 12, Civil: 6, EEE: 6 },
+    languages: { English: 46, Kannada: 26, Telugu: 18, Hindi: 16, Tamil: 10, Malayalam: 7 },
   },
   'pg-bel-studios': {
     students: 18,
     workers: 24,
     courses: { 'CSE (AIML)': 6, AIML: 5, MBA: 4, Research: 3, 'Software Engineers': 18 },
+    languages: { English: 40, Hindi: 22, Kannada: 12, Tamil: 12, Malayalam: 9, Bengali: 8 },
   },
   'pg-sai-comforts': {
     students: 38,
     workers: 10,
     courses: { CSE: 11, 'ISE / IT': 9, BCA: 8, MCA: 6, Commerce: 4 },
+    languages: { English: 38, Kannada: 22, Telugu: 16, Hindi: 14, Tamil: 8 },
   },
   'pg-vidya-ladies-hostel': {
     students: 48,
     workers: 4,
     courses: { CSE: 15, 'CSE (AIML)': 11, AIML: 7, ECE: 8, Medical: 4, Architecture: 3 },
+    languages: { English: 46, Kannada: 24, Malayalam: 15, Tamil: 13, Hindi: 14, Telugu: 10 },
   },
   'pg-raman-research-pods': {
     students: 40,
     workers: 12,
     courses: { Research: 18, 'M.Tech': 10, AIML: 7, 'CSE (AIML)': 5, 'Data Analysts': 8 },
+    languages: { English: 50, Hindi: 20, Bengali: 14, Tamil: 12, Kannada: 14, Malayalam: 10 },
   },
   'pg-malleshwaram-oak': {
     students: 26,
     workers: 20,
     courses: { CSE: 7, MBA: 8, Commerce: 6, Law: 5, 'Software Engineers': 15 },
+    languages: { English: 42, Kannada: 22, Hindi: 18, Marathi: 10, Tamil: 9 },
   },
   'pg-dgate-scholars': {
     students: 44,
     workers: 8,
     courses: { Research: 16, 'M.Tech': 12, CSE: 8, AIML: 5, ECE: 3 },
+    languages: { English: 48, Hindi: 22, Bengali: 12, Telugu: 11, Kannada: 16, Tamil: 9 },
   },
   'pg-pattanagere-metro-stay': {
     students: 50,
     workers: 10,
     courses: { CSE: 18, 'CSE (AIML)': 12, ECE: 10, Mechanical: 6, 'ISE / IT': 4 },
+    languages: { English: 52, Kannada: 30, Telugu: 16, Hindi: 18, Tamil: 10 },
   },
   'pg-rv-cauvery-annex': {
     students: 58,
     workers: 2,
     courses: { CSE: 19, 'CSE (AIML)': 11, AIML: 8, ECE: 12, Mechanical: 8 },
+    languages: { English: 54, Kannada: 34, Hindi: 18, Telugu: 14, Tamil: 11, Malayalam: 8 },
   },
   'pg-basavanagudi-atelier': {
     students: 32,
     workers: 14,
     courses: { CSE: 10, 'ISE / IT': 8, Architecture: 6, MBA: 4, Commerce: 4 },
+    languages: { English: 40, Kannada: 26, Tamil: 12, Hindi: 14, Marathi: 8 },
   },
   'pg-gandhi-bazaar-colive': {
     students: 24,
     workers: 22,
     courses: { CSE: 8, AIML: 5, BBA: 6, Commerce: 5, 'Software Engineers': 16 },
+    languages: { English: 44, Kannada: 20, Hindi: 22, Telugu: 12, Tamil: 10 },
   },
   'pg-pes-ringroad-living': {
     students: 54,
     workers: 12,
     courses: { CSE: 22, 'CSE (AIML)': 14, AIML: 8, ECE: 6, BBA: 4 },
+    languages: { English: 60, Hindi: 28, Kannada: 24, Telugu: 20, Tamil: 12, Malayalam: 9 },
   },
   'pg-christ-sgpalya-hub': {
     students: 46,
     workers: 14,
     courses: { BBA: 14, MBA: 12, Commerce: 10, Law: 6, BCA: 4 },
+    languages: { English: 58, Malayalam: 26, Hindi: 22, Tamil: 14, Kannada: 12, Bengali: 8 },
   },
   'pg-dsce-hills-residency': {
     students: 42,
     workers: 8,
     courses: { CSE: 14, 'CSE (AIML)': 9, 'ISE / IT': 8, ECE: 6, Mechanical: 5 },
+    languages: { English: 44, Kannada: 22, Hindi: 18, Telugu: 15, Tamil: 10 },
   },
   'pg-bit-vvpuram-stay': {
     students: 36,
     workers: 12,
     courses: { CSE: 12, 'ISE / IT': 9, ECE: 7, BCA: 5, Commerce: 3 },
+    languages: { English: 42, Kannada: 24, Hindi: 16, Tamil: 12, Telugu: 11 },
   },
 };
 

@@ -190,6 +190,9 @@ export interface ProfileMatchResult {
   statusCount: number;
   matchScore: number;
   shortCourseLabel: string | null;
+  matchedLanguage: string | null;
+  languageCount: number;
+  languageBadgeLabel: string | null;
   badgeLabel: string;
 }
 
@@ -229,19 +232,43 @@ export function computeProfileMatch(
     students: 28,
     workers: 8,
     courses: { CSE: 10, 'CSE (AIML)': 6, ECE: 6, MBA: 4 },
+    languages: { English: 28, Hindi: 16, Kannada: 14 },
   };
   const role = profile.role ?? 'Student';
   const totalResidents = Math.max(1, residents.students + residents.workers);
 
+  const selectedLanguages = profile.languages ?? [];
+  const languageMap = residents.languages ?? {};
+  let matchedLanguage: string | null = null;
+  let languageCount = 0;
+
+  for (const lang of selectedLanguages) {
+    const count = languageMap[lang] ?? 0;
+    if (count > languageCount) {
+      languageCount = count;
+      matchedLanguage = lang;
+    }
+  }
+
+  const languageBoost = matchedLanguage ? Math.min(7, Math.round(languageCount / 4)) : 0;
+  const languageBadgeLabel =
+    matchedLanguage && languageCount > 0 ? `${languageCount} ${matchedLanguage} speakers` : null;
+
   if (role === 'Worker') {
     const statusCount = residents.workers;
     const workerRatio = statusCount / totalResidents;
-    const matchScore = Math.min(98, Math.max(54, Math.round(54 + workerRatio * 68 + (statusCount >= 15 ? 8 : 0))));
+    const matchScore = Math.min(
+      99,
+      Math.max(54, Math.round(52 + workerRatio * 64 + (statusCount >= 15 ? 7 : 0) + languageBoost)),
+    );
     return {
       exactCount: statusCount,
       statusCount,
       matchScore,
       shortCourseLabel: null,
+      matchedLanguage,
+      languageCount,
+      languageBadgeLabel,
       badgeLabel: `${statusCount} Working Professionals · ${matchScore}% Match`,
     };
   }
@@ -252,10 +279,10 @@ export function computeProfileMatch(
 
   if (mappedCourse) {
     const exactCount = residents.courses[mappedCourse.key] ?? 0;
-    const courseWeight = Math.min(24, exactCount * 1.4);
+    const courseWeight = Math.min(24, exactCount * 1.35);
     const matchScore = Math.min(
       99,
-      Math.max(58, Math.round(54 + studentRatio * 22 + courseWeight)),
+      Math.max(58, Math.round(50 + studentRatio * 20 + courseWeight + languageBoost)),
     );
     const badgeLabel =
       exactCount > 0
@@ -267,16 +294,22 @@ export function computeProfileMatch(
       statusCount,
       matchScore,
       shortCourseLabel: mappedCourse.shortLabel,
+      matchedLanguage,
+      languageCount,
+      languageBadgeLabel,
       badgeLabel,
     };
   }
 
-  const matchScore = Math.min(96, Math.max(60, Math.round(60 + studentRatio * 34)));
+  const matchScore = Math.min(98, Math.max(60, Math.round(56 + studentRatio * 32 + languageBoost)));
   return {
     exactCount: statusCount,
     statusCount,
     matchScore,
     shortCourseLabel: null,
+    matchedLanguage,
+    languageCount,
+    languageBadgeLabel,
     badgeLabel: `${statusCount} Students · ${matchScore}% Match`,
   };
 }
@@ -354,11 +387,18 @@ export function generateRoomsForProperty(
       let score: number;
       let matchLabel: string;
 
+      const langTag =
+        isAlignedRoom && baseMatch.matchedLanguage
+          ? ` · Speaks ${baseMatch.matchedLanguage}`
+          : '';
+      const langScoreNote =
+        isAlignedRoom && baseMatch.matchedLanguage ? ` + ${baseMatch.matchedLanguage}` : '';
+
       if (role === 'Worker') {
         if (isAlignedRoom) {
-          score = Math.min(98, Math.max(76, baseMatch.matchScore + 4));
-          occupantsSummary = `${existingOccupants} ${workerNoun} · Quiet Tech Wing`;
-          matchLabel = `${score}% Match · Working Professional`;
+          score = Math.min(99, Math.max(76, baseMatch.matchScore + 4));
+          occupantsSummary = `${existingOccupants} ${workerNoun}${langTag} · Quiet Tech Wing`;
+          matchLabel = `${score}% Match · Working Professional${langScoreNote}`;
         } else {
           score = Math.max(62, baseMatch.matchScore - 9);
           occupantsSummary = `${existingOccupants} ${fallbackCourse} ${occupantNoun}`;
@@ -366,12 +406,12 @@ export function generateRoomsForProperty(
         }
       } else if (isAlignedRoom && mappedCourse && baseMatch.exactCount > 0) {
         score = Math.min(99, Math.max(82, baseMatch.matchScore + 4));
-        occupantsSummary = `${existingOccupants} ${mappedCourse.shortLabel} ${occupantNoun} · Same Course`;
-        matchLabel = `${score}% Match · Same Course (${mappedCourse.shortLabel})`;
+        occupantsSummary = `${existingOccupants} ${mappedCourse.shortLabel} ${occupantNoun}${langTag} · Same Course`;
+        matchLabel = `${score}% Match · Same Course (${mappedCourse.shortLabel})${langScoreNote}`;
       } else if (isAlignedRoom) {
-        score = Math.min(95, Math.max(74, baseMatch.matchScore + 2));
-        occupantsSummary = `${existingOccupants} ${fallbackCourse} ${occupantNoun} · Study-friendly`;
-        matchLabel = `${score}% Match · Student Wing`;
+        score = Math.min(97, Math.max(74, baseMatch.matchScore + 2));
+        occupantsSummary = `${existingOccupants} ${fallbackCourse} ${occupantNoun}${langTag} · Study-friendly`;
+        matchLabel = `${score}% Match · Student Wing${langScoreNote}`;
       } else {
         score = Math.max(64, baseMatch.matchScore - 8);
         occupantsSummary =

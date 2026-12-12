@@ -2,6 +2,7 @@ import {
   BedDouble,
   Calendar,
   CheckCircle2,
+  Languages,
   MapPin,
   ShieldCheck,
   Sparkles,
@@ -214,6 +215,12 @@ export function PropertyBookingModal({
                     <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
                     {profileMatch.badgeLabel}
                   </span>
+                  {profileMatch.languageBadgeLabel && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-700/20 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+                      <Languages className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      {profileMatch.languageBadgeLabel}
+                    </span>
+                  )}
                 </>
               )}
             </div>

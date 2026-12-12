@@ -26,6 +26,7 @@ const INITIAL_PROFILE: StudentProfile = {
   phone: '',
   role: 'Student',
   course: '',
+  languages: ['English'],
   gender: 'Male',
   lookingFor: ['PG', 'Hostel'],
   bothOrAny: true,
