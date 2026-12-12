@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Check, MapPin, Search, ShieldCheck } from 'lucid
 import { useMemo, useState } from 'react';
 import { COLLEGES } from '../data/locusData';
 import type { College } from '../types/locus';
+import { MagneticButton } from './MagneticButton';
 
 interface Step2CollegeProps {
   selectedCollegeId: string;
@@ -249,14 +250,14 @@ export function Step2College({
             </p>
             <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">{selectedCollege.transitLabel}</p>
           </div>
-          <button
+          <MagneticButton
             type="button"
             onClick={onContinue}
             className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#36338B] px-6 text-sm font-semibold text-white hover:bg-[#29266E] dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B] focus-visible:ring-offset-2"
           >
             <span>Continue to Campus Housing</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
+          </MagneticButton>
         </div>
       </div>
     </section>

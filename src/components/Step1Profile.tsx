@@ -24,6 +24,7 @@ import type {
   StudentProfile,
 } from '../types/locus';
 import { validateStep1Profile } from '../utils/housingLogic';
+import { MagneticButton } from './MagneticButton';
 
 interface Step1ProfileProps {
   profile: StudentProfile;
@@ -267,13 +268,13 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
               <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                 Tell us about yourself
               </h2>
-              <button
+              <MagneticButton
                 type="button"
                 onClick={handleFillSample}
                 className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-[#36338B]/40 hover:text-[#36338B] dark:border-white/15 dark:text-slate-300 dark:hover:border-indigo-400 dark:hover:text-indigo-300 transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 Use sample student
-              </button>
+              </MagneticButton>
             </div>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               Help us tailor verified PG and hostel recommendations to your budget and move-in
@@ -591,7 +592,7 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Your budget pre-configures map price filters in Step 3.
               </p>
-              <button
+              <MagneticButton
                 type="submit"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#36338B] px-6 text-sm font-semibold text-white hover:bg-[#29266E] dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B] focus-visible:ring-offset-2"
               >
@@ -601,7 +602,7 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                     : 'Continue to College Selection'}
                 </span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+              </MagneticButton>
             </div>
           </form>
         </div>

@@ -21,6 +21,7 @@ import {
   type ProfileMatchResult,
 } from '../utils/housingLogic';
 import { ResidentBreakdownPanel } from './ResidentBreakdownPanel';
+import { MagneticButton } from './MagneticButton';
 
 interface PropertyCardProps {
   property: PGProperty;
@@ -224,7 +225,7 @@ export function PropertyCard({
             </div>
 
             <div className="flex items-center gap-2">
-              <button
+              <MagneticButton
                 type="button"
                 onClick={onToggleCompare}
                 disabled={compareDisabled && !isCompared}
@@ -242,15 +243,15 @@ export function PropertyCard({
                   <Scale className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
                 <span>{isCompared ? 'Compared' : 'Compare'}</span>
-              </button>
+              </MagneticButton>
 
-              <button
+              <MagneticButton
                 type="button"
                 onClick={onOpenBooking}
                 className="inline-flex h-10 items-center justify-center rounded-lg bg-[#36338B] px-4 text-xs font-semibold text-white hover:bg-[#29266E] dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors cursor-pointer whitespace-nowrap"
               >
                 View &amp; Book
-              </button>
+              </MagneticButton>
             </div>
           </div>
         </div>

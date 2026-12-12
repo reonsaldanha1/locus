@@ -28,6 +28,7 @@ import {
 import { resetScrollToTop } from '../utils/scrollToTop';
 import { FilterDrawer } from './FilterDrawer';
 import { InteractiveCampusMap } from './InteractiveCampusMap';
+import { MagneticButton } from './MagneticButton';
 import { PropertyCard } from './PropertyCard';
 
 interface Step3DiscoveryProps {
@@ -177,7 +178,7 @@ export function Step3Discovery({
               />
             </div>
 
-            <button
+            <MagneticButton
               type="button"
               onClick={() => setSavedOnly((prev) => !prev)}
               aria-pressed={savedOnly}
@@ -189,9 +190,9 @@ export function Step3Discovery({
             >
               <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Saved ({savedIds.length})</span>
-            </button>
+            </MagneticButton>
 
-            <button
+            <MagneticButton
               type="button"
               onClick={() => setFilterDrawerOpen(true)}
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:border-[#36338B] hover:text-[#36338B] dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:hover:border-indigo-400 dark:hover:text-indigo-300 transition-colors cursor-pointer whitespace-nowrap"
@@ -203,13 +204,13 @@ export function Step3Discovery({
                   {activeFilterCount}
                 </span>
               )}
-            </button>
+            </MagneticButton>
           </div>
         </div>
 
         {/* Quick Preference Bar (Profile Match, Price, Distance, Amenities) */}
         <div className="mt-3 flex items-center gap-2 overflow-x-auto border-t border-slate-100 pt-3 pb-1 dark:border-white/10 sm:flex-wrap sm:overflow-visible sm:pb-0">
-          <button
+          <MagneticButton
             type="button"
             onClick={() =>
               onChangePreferences({
@@ -226,7 +227,7 @@ export function Step3Discovery({
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Best Profile Match</span>
-          </button>
+          </MagneticButton>
 
           {/* Quick Price Select */}
           <label className="sr-only" htmlFor="quick-budget-select">
@@ -450,13 +451,13 @@ export function Step3Discovery({
                 {compareIds.length} of 3 PGs selected for comparison
               </span>
             </div>
-            <button
+            <MagneticButton
               type="button"
               onClick={onOpenCompareModal}
               className="inline-flex h-9 items-center justify-center rounded-lg bg-white px-4 text-xs font-bold text-[#181548] hover:bg-indigo-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               Compare Now
-            </button>
+            </MagneticButton>
           </div>
         </div>
       )}

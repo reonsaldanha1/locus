@@ -31,6 +31,7 @@ import {
   generateRoomsForProperty,
 } from '../utils/housingLogic';
 import { ResidentBreakdownPanel } from './ResidentBreakdownPanel';
+import { MagneticButton } from './MagneticButton';
 
 interface PropertyBookingModalProps {
   property: PGProperty | null;
@@ -622,7 +623,7 @@ export function PropertyBookingModal({
                   </p>
                 )}
 
-                <button
+                <MagneticButton
                   type="submit"
                   disabled={submitting}
                   className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#36338B] px-5 text-sm font-semibold text-white hover:bg-[#29266E] dark:bg-indigo-600 dark:hover:bg-indigo-500 transition-colors cursor-pointer disabled:opacity-60"
@@ -635,7 +636,7 @@ export function PropertyBookingModal({
                         ? `Confirm Bed Reservation · ${formatINR(estimate.monthlyRent)}/mo`
                         : 'Schedule Free Campus Visit'}
                   </span>
-                </button>
+                </MagneticButton>
               </form>
             </div>
           )}

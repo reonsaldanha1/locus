@@ -1,6 +1,7 @@
 import { Building2, Compass, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react';
 import { useState } from 'react';
 import type { OccupantRole } from '../types/locus';
+import { MagneticButton } from './MagneticButton';
 
 export type StudentNavTab = 'step1' | 'step2' | 'discover' | 'bookings';
 
@@ -103,7 +104,7 @@ export function Navbar({
 
         {/* Zone 3: Theme Toggle + Partner Portal + Mobile Menu Trigger */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <button
+          <MagneticButton
             type="button"
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -115,16 +116,16 @@ export function Navbar({
             ) : (
               <Moon className="h-4 w-4" aria-hidden="true" />
             )}
-          </button>
+          </MagneticButton>
 
-          <button
+          <MagneticButton
             type="button"
             onClick={onOpenPartnerPortal}
             className="hidden sm:inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-[#181548] hover:border-[#36338B]/40 hover:bg-[#36338B]/5 dark:border-white/15 dark:bg-[#0a0a0f] dark:text-slate-100 dark:hover:border-indigo-400/50 dark:hover:bg-indigo-500/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B] dark:focus-visible:ring-indigo-400"
           >
             <ShieldCheck className="h-3.5 w-3.5 text-[#36338B] dark:text-indigo-400" aria-hidden="true" />
             Partner Portal
-          </button>
+          </MagneticButton>
 
           <button
             type="button"

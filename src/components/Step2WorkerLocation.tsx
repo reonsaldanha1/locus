@@ -11,6 +11,7 @@ import {
 import { useState } from 'react';
 import { BENGALURU_WORKER_HUBS } from '../data/locusData';
 import type { UserLocation } from '../types/locus';
+import { MagneticButton } from './MagneticButton';
 
 interface Step2WorkerLocationProps {
   userLocation: UserLocation | null;
@@ -111,7 +112,7 @@ export function Step2WorkerLocation({
               </div>
             </div>
 
-            <button
+            <MagneticButton
               type="button"
               onClick={handleRequestGeolocation}
               disabled={locating}
@@ -128,7 +129,7 @@ export function Step2WorkerLocation({
                   <span>Allow Location Access</span>
                 </>
               )}
-            </button>
+            </MagneticButton>
           </div>
 
           {geoError && (
@@ -201,7 +202,7 @@ export function Step2WorkerLocation({
               {userLocation ? userLocation.label : 'No location selected yet'}
             </p>
           </div>
-          <button
+          <MagneticButton
             type="button"
             disabled={!userLocation}
             onClick={onContinue}
@@ -209,7 +210,7 @@ export function Step2WorkerLocation({
           >
             <span>Show Nearest PGs</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
+          </MagneticButton>
         </div>
       </div>
     </section>
