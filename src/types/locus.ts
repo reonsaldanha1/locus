@@ -1,4 +1,5 @@
 export type OccupantRole = 'Student' | 'Worker';
+export type LifestyleTag = 'Early Bird' | 'Night Owl' | 'Quiet Study' | 'Social';
 
 export interface UserLocation {
   lat: number;
@@ -21,6 +22,7 @@ export interface StudentProfile {
   role?: OccupantRole;
   course?: string;
   languages?: string[];
+  lifestyles?: LifestyleTag[];
   gender: GenderOption;
   lookingFor: AccommodationInterest[];
   bothOrAny: boolean;

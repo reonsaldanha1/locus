@@ -2,6 +2,8 @@ import {
   Bookmark,
   Building2,
   Check,
+  ChevronDown,
+  ChevronUp,
   Languages,
   MapPin,
   Scale,
@@ -18,6 +20,7 @@ import {
   getRentForSharing,
   type ProfileMatchResult,
 } from '../utils/housingLogic';
+import { ResidentBreakdownPanel } from './ResidentBreakdownPanel';
 
 interface PropertyCardProps {
   property: PGProperty;
@@ -30,6 +33,7 @@ interface PropertyCardProps {
   compareDisabled: boolean;
   activeSharingFilter: SharingType | 'all';
   onSelectOnMap: () => void;
+  onHoverChange?: (hovered: boolean) => void;
   onToggleSave: () => void;
   onToggleCompare: () => void;
   onOpenBooking: () => void;
@@ -46,16 +50,20 @@ export function PropertyCard({
   compareDisabled,
   activeSharingFilter,
   onSelectOnMap,
+  onHoverChange,
   onToggleSave,
   onToggleCompare,
   onOpenBooking,
 }: PropertyCardProps) {
   const [imgError, setImgError] = useState(false);
+  const [showBreakdown, setShowBreakdown] = useState(false);
   const displayedRent = getRentForSharing(property, activeSharingFilter);
 
   return (
     <article
       data-testid={`pg-card-${property.id}`}
+      onMouseEnter={() => onHoverChange?.(true)}
+      onMouseLeave={() => onHoverChange?.(false)}
       className={`overflow-hidden rounded-2xl border bg-white transition-all dark:bg-[#0a0a0f] ${
         isSelectedOnMap
           ? 'border-[#36338B] ring-2 ring-[#36338B]/20 shadow-sm dark:border-indigo-400 dark:ring-indigo-500/25'
@@ -158,23 +166,39 @@ export function PropertyCard({
             </div>
 
             {profileMatch && (
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                <span
-                  data-testid={`profile-match-${property.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#36338B]/20 bg-[#36338B]/8 px-2.5 py-1 text-[11px] font-semibold text-[#36338B] dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-300"
-                >
-                  <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>{profileMatch.badgeLabel}</span>
-                </span>
-                {profileMatch.languageBadgeLabel && (
-                  <span
-                    data-testid={`language-match-${property.id}`}
-                    className="inline-flex items-center gap-1 rounded-full border border-emerald-700/20 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+              <div className="mt-2.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowBreakdown((prev) => !prev)}
+                    aria-expanded={showBreakdown}
+                    data-testid={`profile-match-${property.id}`}
+                    title="Click to inspect resident & language breakdown"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#36338B]/20 bg-[#36338B]/8 px-2.5 py-1 text-[11px] font-semibold text-[#36338B] hover:bg-[#36338B]/15 dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25 transition-colors cursor-pointer"
                   >
-                    <Languages className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span>{profileMatch.languageBadgeLabel}</span>
-                  </span>
-                )}
+                    <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>{profileMatch.badgeLabel}</span>
+                    {showBreakdown ? (
+                      <ChevronUp className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
+                    )}
+                  </button>
+                  {profileMatch.languageBadgeLabel && (
+                    <button
+                      type="button"
+                      onClick={() => setShowBreakdown((prev) => !prev)}
+                      aria-expanded={showBreakdown}
+                      data-testid={`language-match-${property.id}`}
+                      title="Click to inspect spoken language breakdown"
+                      className="inline-flex items-center gap-1 rounded-full border border-emerald-700/20 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25 transition-colors cursor-pointer"
+                    >
+                      <Languages className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>{profileMatch.languageBadgeLabel}</span>
+                    </button>
+                  )}
+                </div>
+                {showBreakdown && <ResidentBreakdownPanel residents={property.residents} />}
               </div>
             )}
 

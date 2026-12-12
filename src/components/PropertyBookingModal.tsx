@@ -2,6 +2,8 @@ import {
   BedDouble,
   Calendar,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Languages,
   MapPin,
   ShieldCheck,
@@ -28,6 +30,7 @@ import {
   formatINR,
   generateRoomsForProperty,
 } from '../utils/housingLogic';
+import { ResidentBreakdownPanel } from './ResidentBreakdownPanel';
 
 interface PropertyBookingModalProps {
   property: PGProperty | null;
@@ -66,6 +69,7 @@ export function PropertyBookingModal({
   const [error, setError] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState<BookingRequest | null>(null);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+  const [showResidentBreakdown, setShowResidentBreakdown] = useState(false);
 
   const profileMatch = useMemo(
     () => (property ? computeProfileMatch(property, studentProfile) : null),
@@ -187,7 +191,7 @@ export function PropertyBookingModal({
     >
       <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:border dark:border-white/15 dark:bg-[#0a0a0f]">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-white/10">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-white/10">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span
@@ -211,15 +215,30 @@ export function PropertyBookingModal({
                   <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
                     ·
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#36338B]/20 bg-[#36338B]/8 px-2 py-0.5 text-[11px] font-semibold text-[#36338B] dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-300">
+                  <button
+                    type="button"
+                    onClick={() => setShowResidentBreakdown((prev) => !prev)}
+                    aria-expanded={showResidentBreakdown}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#36338B]/20 bg-[#36338B]/8 px-2 py-0.5 text-[11px] font-semibold text-[#36338B] hover:bg-[#36338B]/15 dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-300 transition-colors cursor-pointer"
+                  >
                     <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
                     {profileMatch.badgeLabel}
-                  </span>
+                    {showResidentBreakdown ? (
+                      <ChevronUp className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
+                    )}
+                  </button>
                   {profileMatch.languageBadgeLabel && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-700/20 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+                    <button
+                      type="button"
+                      onClick={() => setShowResidentBreakdown((prev) => !prev)}
+                      aria-expanded={showResidentBreakdown}
+                      className="inline-flex items-center gap-1 rounded-full border border-emerald-700/20 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300 transition-colors cursor-pointer"
+                    >
                       <Languages className="h-3 w-3 shrink-0" aria-hidden="true" />
                       {profileMatch.languageBadgeLabel}
-                    </span>
+                    </button>
                   )}
                 </>
               )}
@@ -227,6 +246,7 @@ export function PropertyBookingModal({
             <h2 id="booking-modal-title" className="truncate text-lg font-bold text-slate-900 dark:text-white">
               {property.name}
             </h2>
+            {showResidentBreakdown && <ResidentBreakdownPanel residents={property.residents} />}
           </div>
 
           <button

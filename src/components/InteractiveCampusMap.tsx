@@ -1,6 +1,7 @@
 import {
   Compass,
   GraduationCap,
+  LocateFixed,
   MapPin,
   Minus,
   Navigation,
@@ -11,29 +12,39 @@ import {
 } from 'lucide-react';
 import { useRef, useState, type PointerEvent } from 'react';
 import { VERIFICATION_TIER_LABELS } from '../data/locusData';
-import type { College, PGProperty, SharingType } from '../types/locus';
+import type { College, PGProperty, SharingType, UserLocation } from '../types/locus';
 import { formatINR, getRentForSharing } from '../utils/housingLogic';
 
 interface InteractiveCampusMapProps {
   college: College;
   properties: PGProperty[];
   selectedPropertyId: string | null;
+  hoveredPropertyId?: string | null;
   onSelectProperty: (propertyId: string) => void;
   onOpenBooking: (property: PGProperty) => void;
   activeSharingFilter: SharingType | 'all';
   selectedGateId: string;
   onSelectGate: (gateId: string) => void;
+  maxDistanceMeters?: number | null;
+  onSelectMaxDistance?: (meters: number | null) => void;
+  isWorkerLocationMode?: boolean;
+  userLocation?: UserLocation | null;
 }
 
 export function InteractiveCampusMap({
   college,
   properties,
   selectedPropertyId,
+  hoveredPropertyId,
   onSelectProperty,
   onOpenBooking,
   activeSharingFilter,
   selectedGateId,
   onSelectGate,
+  maxDistanceMeters = null,
+  onSelectMaxDistance,
+  isWorkerLocationMode = false,
+  userLocation,
 }: InteractiveCampusMapProps) {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -75,9 +86,12 @@ export function InteractiveCampusMap({
     dragStartRef.current = null;
   };
 
-  const getPinStyles = (pg: PGProperty, isSelected: boolean) => {
+  const getPinStyles = (pg: PGProperty, isSelected: boolean, isHovered: boolean) => {
     if (isSelected) {
-      return 'bg-[#181548] text-white border-white ring-2 ring-[#36338B] scale-110 z-30 shadow-lg';
+      return 'bg-[#181548] text-white border-white ring-2 ring-[#36338B] dark:ring-indigo-400 scale-110 z-30 shadow-lg';
+    }
+    if (isHovered) {
+      return 'bg-[#36338B] text-white border-white ring-4 ring-indigo-400/60 scale-120 animate-pulse z-30 shadow-xl';
     }
     switch (pg.verificationTier) {
       case 'college_owned':
@@ -89,6 +103,13 @@ export function InteractiveCampusMap({
     }
   };
 
+  const toggleRingDistance = (meters: number) => {
+    if (!onSelectMaxDistance) return;
+    onSelectMaxDistance(maxDistanceMeters === meters ? null : meters);
+  };
+
+  const topNearestWorkerPGs = isWorkerLocationMode ? properties.slice(0, 3) : [];
+
   return (
     <div
       data-testid="interactive-campus-map"
@@ -99,7 +120,9 @@ export function InteractiveCampusMap({
         <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 shadow-sm backdrop-blur-sm dark:border-white/15 dark:bg-[#0a0a0f]/95">
           <Navigation className="h-3.5 w-3.5 text-[#36338B] dark:text-indigo-400" aria-hidden="true" />
           <div className="text-xs">
-            <span className="font-bold text-slate-900 dark:text-white">{college.shortName} Corridor</span>
+            <span className="font-bold text-slate-900 dark:text-white">
+              {isWorkerLocationMode ? userLocation?.label || 'Nearby Corridor' : `${college.shortName} Corridor`}
+            </span>
             <span className="mx-1.5 text-slate-300 dark:text-slate-600" aria-hidden="true">
               ·
             </span>
@@ -221,15 +244,57 @@ export function InteractiveCampusMap({
               strokeOpacity="0.22"
               strokeWidth="0.45"
             />
+
+            {/* Worker Mode: Dashed distance lines to top 3 nearest PGs */}
+            {isWorkerLocationMode &&
+              topNearestWorkerPGs.map((pg) => {
+                const leftPct = Math.max(10, Math.min(90, 50 + pg.mapCoords.x * 0.55));
+                const topPct = Math.max(14, Math.min(86, 50 + pg.mapCoords.y * 0.55));
+                const svgX = (leftPct - 50) * 2;
+                const svgY = (topPct - 50) * 2;
+                return (
+                  <line
+                    key={`line-${pg.id}`}
+                    x1="0"
+                    y1="0"
+                    x2={svgX}
+                    y2={svgY}
+                    stroke="#6366f1"
+                    strokeWidth="0.9"
+                    strokeOpacity="0.7"
+                    strokeDasharray="2.5 2"
+                  />
+                );
+              })}
           </svg>
 
-          {/* Street & Perimeter Labels */}
-          <div className="pointer-events-none absolute left-1/2 top-[33%] -translate-x-1/2 text-[10px] font-semibold tracking-wide text-[#36338B]/75 dark:text-indigo-300/85">
+          {/* Interactive Commute Rings */}
+          <button
+            type="button"
+            onClick={() => toggleRingDistance(500)}
+            aria-pressed={maxDistanceMeters === 500}
+            title="Filter PGs within 500m (5 min walk)"
+            className={`absolute left-1/2 top-[32%] -translate-x-1/2 z-10 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide transition-colors cursor-pointer whitespace-nowrap ${
+              maxDistanceMeters === 500
+                ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-400 dark:bg-indigo-600'
+                : 'border-[#36338B]/25 bg-white/90 text-[#36338B] hover:border-[#36338B] dark:border-indigo-400/30 dark:bg-[#0a0a0f]/90 dark:text-indigo-300'
+            }`}
+          >
             500m · 5 min walk
-          </div>
-          <div className="pointer-events-none absolute left-1/2 top-[19%] -translate-x-1/2 text-[10px] font-medium text-slate-500 dark:text-slate-400">
-            1.0 km perimeter
-          </div>
+          </button>
+          <button
+            type="button"
+            onClick={() => toggleRingDistance(1000)}
+            aria-pressed={maxDistanceMeters === 1000}
+            title="Filter PGs within 1 km (12 min walk)"
+            className={`absolute left-1/2 top-[17%] -translate-x-1/2 z-10 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              maxDistanceMeters === 1000
+                ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-400 dark:bg-indigo-600'
+                : 'border-slate-300 bg-white/90 text-slate-600 hover:border-[#36338B] dark:border-white/15 dark:bg-[#0a0a0f]/90 dark:text-slate-300'
+            }`}
+          >
+            1 km · 12 min
+          </button>
           {college.streets[0] && (
             <div className="pointer-events-none absolute left-[6%] top-[28%] z-0 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-[#0a0a0f]/85 dark:text-slate-300 dark:border dark:border-white/10">
               {college.streets[0]}
@@ -241,26 +306,42 @@ export function InteractiveCampusMap({
             </div>
           )}
 
-          {/* Transit Indicator */}
-          <div
+          {/* Interactive Metro Transit Ring Filter */}
+          <button
+            type="button"
+            onClick={() => toggleRingDistance(1200)}
+            aria-pressed={maxDistanceMeters === 1200}
+            title="Filter PGs near Metro corridor (≤ 1.2 km)"
             style={{ left: '78%', top: '82%' }}
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-0 flex items-center gap-1 rounded-md border border-slate-200 bg-white/95 px-2 py-1 text-[10px] font-semibold text-slate-700 shadow-xs dark:border-white/15 dark:bg-[#0a0a0f]/95 dark:text-slate-200"
+            className={`absolute -translate-x-1/2 -translate-y-1/2 z-10 flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-semibold shadow-xs transition-colors cursor-pointer ${
+              maxDistanceMeters === 1200
+                ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-400 dark:bg-indigo-600'
+                : 'border-slate-200 bg-white/95 text-slate-700 hover:border-[#36338B] dark:border-white/15 dark:bg-[#0a0a0f]/95 dark:text-slate-200 dark:hover:border-indigo-400'
+            }`}
           >
-            <TrainFront className="h-3 w-3 text-[#36338B] dark:text-indigo-400" aria-hidden="true" />
+            <TrainFront className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span className="whitespace-nowrap">{college.transitLabel.split('(')[0].trim()}</span>
-          </div>
+          </button>
 
-          {/* College Campus Centerpiece Marker */}
+          {/* Centerpiece Marker: Worker "You are here" Pin OR College Campus */}
           <div
             style={{ left: '50%', top: '50%' }}
             className="absolute -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center"
           >
-            <div className="flex items-center gap-1.5 rounded-xl border border-[#36338B]/30 bg-[#181548] px-3 py-1.5 text-white shadow-md">
-              <GraduationCap className="h-4 w-4 text-indigo-200" aria-hidden="true" />
-              <span className="text-xs font-bold whitespace-nowrap">
-                {college.code} Campus
-              </span>
-            </div>
+            {isWorkerLocationMode ? (
+              <div className="relative flex items-center gap-1.5 rounded-xl border border-emerald-400/60 bg-emerald-700 px-3 py-1.5 text-white shadow-lg">
+                <span className="absolute -inset-1 rounded-xl border-2 border-emerald-400/50 animate-ping pointer-events-none" />
+                <LocateFixed className="h-4 w-4 text-emerald-100" aria-hidden="true" />
+                <span className="text-xs font-bold whitespace-nowrap">You are here</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 rounded-xl border border-[#36338B]/30 bg-[#181548] px-3 py-1.5 text-white shadow-md">
+                <GraduationCap className="h-4 w-4 text-indigo-200" aria-hidden="true" />
+                <span className="text-xs font-bold whitespace-nowrap">
+                  {college.code} Campus
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Interactive Gate Markers */}
@@ -292,6 +373,7 @@ export function InteractiveCampusMap({
             const leftPct = Math.max(10, Math.min(90, 50 + pg.mapCoords.x * 0.55));
             const topPct = Math.max(14, Math.min(86, 50 + pg.mapCoords.y * 0.55));
             const isSelected = pg.id === selectedPropertyId;
+            const isHovered = pg.id === hoveredPropertyId;
             const displayedRent = getRentForSharing(pg, activeSharingFilter);
 
             return (
@@ -305,6 +387,7 @@ export function InteractiveCampusMap({
                 className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-lg border px-2.5 py-1 text-xs font-bold tabular-nums transition-all cursor-pointer whitespace-nowrap ${getPinStyles(
                   pg,
                   isSelected,
+                  isHovered,
                 )}`}
               >
                 {formatINR(displayedRent)}

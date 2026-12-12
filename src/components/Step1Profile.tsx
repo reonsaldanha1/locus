@@ -1,12 +1,16 @@
 import {
   ArrowRight,
+  BookOpen,
   Briefcase,
   Check,
   GraduationCap,
   Languages,
   Lock,
+  Moon,
   Radar,
   ShieldCheck,
+  Sun,
+  Users,
   Wallet,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -15,6 +19,7 @@ import type {
   AccommodationInterest,
   BudgetTier,
   GenderOption,
+  LifestyleTag,
   OccupantRole,
   StudentProfile,
 } from '../types/locus';
@@ -95,6 +100,12 @@ const COURSE_GROUPS: { group: string; courses: string[] }[] = [
     ],
   },
 ];
+const LIFESTYLE_OPTIONS: { id: LifestyleTag; label: string }[] = [
+  { id: 'Early Bird', label: 'Early Bird' },
+  { id: 'Night Owl', label: 'Night Owl' },
+  { id: 'Quiet Study', label: 'Quiet Study' },
+  { id: 'Social', label: 'Social & Collaborative' },
+];
 const GENDERS: GenderOption[] = ['Male', 'Female', 'Other'];
 const ACCOMMODATION_OPTIONS: { id: AccommodationInterest; label: string }[] = [
   { id: 'PG', label: 'PG (Paying Guest)' },
@@ -133,6 +144,18 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
     onChange({ ...profile, languages: next });
   };
 
+  const toggleLifestyle = (tag: LifestyleTag) => {
+    const current = profile.lifestyles ?? [];
+    const exists = current.includes(tag);
+    let next = exists ? current.filter((t) => t !== tag) : [...current, tag];
+    if (!exists && tag === 'Early Bird') {
+      next = next.filter((t) => t !== 'Night Owl');
+    } else if (!exists && tag === 'Night Owl') {
+      next = next.filter((t) => t !== 'Early Bird');
+    }
+    onChange({ ...profile, lifestyles: next });
+  };
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const validationErrors = validateStep1Profile(profile);
@@ -153,6 +176,7 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
       role: 'Student',
       course: 'B.E. / B.Tech — Computer Science & Engineering',
       languages: ['English', 'Kannada'],
+      lifestyles: ['Early Bird', 'Quiet Study'],
       gender: 'Male',
       lookingFor: ['PG', 'Hostel'],
       bothOrAny: true,
@@ -394,6 +418,44 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                     >
                       {active && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                       <span>{lang}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <span className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+                Roommate Lifestyle{' '}
+                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                  (scores rooms inside View &amp; Book)
+                </span>
+              </span>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {LIFESTYLE_OPTIONS.map((opt) => {
+                  const active = (profile.lifestyles ?? []).includes(opt.id);
+                  const Icon =
+                    opt.id === 'Early Bird'
+                      ? Sun
+                      : opt.id === 'Night Owl'
+                        ? Moon
+                        : opt.id === 'Quiet Study'
+                          ? BookOpen
+                          : Users;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => toggleLifestyle(opt.id)}
+                      aria-pressed={active}
+                      className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-500 dark:bg-indigo-600'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-white/15 dark:bg-[#12121a] dark:text-slate-300 dark:hover:border-white/25 dark:hover:bg-white/5'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{opt.label}</span>
                     </button>
                   );
                 })}

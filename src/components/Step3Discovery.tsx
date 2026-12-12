@@ -9,7 +9,7 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AMENITY_LABELS } from '../data/locusData';
 import type {
   AmenityKey,
@@ -69,8 +69,18 @@ export function Step3Discovery({
 }: Step3DiscoveryProps) {
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
   const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(null);
+  const [hoveredPropertyId, setHoveredPropertyId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'map'>('list');
   const [savedOnly, setSavedOnly] = useState(false);
+  const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const handleSelectPropertyFromMap = (id: string) => {
+    setSelectedPropertyId(id);
+    const cardEl = cardRefs.current[id];
+    if (cardEl) {
+      cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
 
   useLayoutEffect(() => {
     resetScrollToTop();
@@ -228,7 +238,7 @@ export function Step3Discovery({
             onChange={(e) =>
               onChangePreferences({ ...preferences, maxRent: Number(e.target.value) })
             }
-            className="h-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:focus:border-indigo-400 cursor-pointer"
+            className="h-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-0 text-xs font-semibold leading-none text-slate-700 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:focus:border-indigo-400 cursor-pointer"
           >
             <option value={9500}>Up to ₹9,500/mo</option>
             <option value={12000}>Up to ₹12,000/mo</option>
@@ -250,11 +260,12 @@ export function Step3Discovery({
                 maxDistanceMeters: e.target.value === 'any' ? null : Number(e.target.value),
               })
             }
-            className="h-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:focus:border-indigo-400 cursor-pointer"
+            className="h-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-0 text-xs font-semibold leading-none text-slate-700 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:focus:border-indigo-400 cursor-pointer"
           >
             <option value="any">Any Distance</option>
             <option value="500">≤ 500m (5 min walk)</option>
             <option value="1000">≤ 1 km walk</option>
+            <option value="1200">≤ 1.2 km (Metro)</option>
             {isWorkerLocationMode && (
               <>
                 <option value="2000">≤ 2 km</option>
@@ -367,27 +378,34 @@ export function Step3Discovery({
             </div>
           ) : (
             filteredProperties.map((pg) => (
-              <PropertyCard
+              <div
                 key={pg.id}
-                property={pg}
-                profileMatch={computeProfileMatch(pg, studentProfile)}
-                distanceOverrideMeters={
-                  isWorkerLocationMode ? getPropertyDistanceMeters(pg, userLocation) : undefined
-                }
-                distanceContextLabel={isWorkerLocationMode ? 'your location' : undefined}
-                isSelectedOnMap={selectedPropertyId === pg.id}
-                isSaved={savedIds.includes(pg.id)}
-                isCompared={compareIds.includes(pg.id)}
-                compareDisabled={compareIds.length >= 3}
-                activeSharingFilter={preferences.sharing}
-                onSelectOnMap={() => {
-                  setSelectedPropertyId(pg.id);
-                  setMobileView('map');
+                ref={(el) => {
+                  cardRefs.current[pg.id] = el;
                 }}
-                onToggleSave={() => onToggleSave(pg.id)}
-                onToggleCompare={() => onToggleCompare(pg.id)}
-                onOpenBooking={() => onOpenBookingModal(pg)}
-              />
+              >
+                <PropertyCard
+                  property={pg}
+                  profileMatch={computeProfileMatch(pg, studentProfile)}
+                  distanceOverrideMeters={
+                    isWorkerLocationMode ? getPropertyDistanceMeters(pg, userLocation) : undefined
+                  }
+                  distanceContextLabel={isWorkerLocationMode ? 'your location' : undefined}
+                  isSelectedOnMap={selectedPropertyId === pg.id}
+                  isSaved={savedIds.includes(pg.id)}
+                  isCompared={compareIds.includes(pg.id)}
+                  compareDisabled={compareIds.length >= 3}
+                  activeSharingFilter={preferences.sharing}
+                  onSelectOnMap={() => {
+                    setSelectedPropertyId(pg.id);
+                    setMobileView('map');
+                  }}
+                  onHoverChange={(hovered) => setHoveredPropertyId(hovered ? pg.id : null)}
+                  onToggleSave={() => onToggleSave(pg.id)}
+                  onToggleCompare={() => onToggleCompare(pg.id)}
+                  onOpenBooking={() => onOpenBookingModal(pg)}
+                />
+              </div>
             ))
           )}
         </div>
@@ -403,13 +421,20 @@ export function Step3Discovery({
               college={college}
               properties={filteredProperties}
               selectedPropertyId={selectedPropertyId}
-              onSelectProperty={(id) => setSelectedPropertyId(id)}
+              hoveredPropertyId={hoveredPropertyId}
+              onSelectProperty={handleSelectPropertyFromMap}
               onOpenBooking={onOpenBookingModal}
               activeSharingFilter={preferences.sharing}
               selectedGateId={preferences.gateId}
               onSelectGate={(gateId) =>
                 onChangePreferences({ ...preferences, gateId })
               }
+              maxDistanceMeters={preferences.maxDistanceMeters}
+              onSelectMaxDistance={(meters) =>
+                onChangePreferences({ ...preferences, maxDistanceMeters: meters })
+              }
+              isWorkerLocationMode={isWorkerLocationMode}
+              userLocation={userLocation}
             />
           </div>
         </div>
