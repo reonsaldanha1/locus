@@ -71,9 +71,9 @@ export function Step2College({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search college name, code (e.g. MSRIT, IISc, RVCE) or area..."
+              placeholder="Search college (MSRIT, IISc)..."
               aria-label="Search college"
-              className="h-12 w-full rounded-xl border border-slate-200 bg-[#F8F9FC] pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#36338B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#36338B]/20 dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
+              className="h-12 w-full rounded-xl border border-slate-200 bg-[#F8F9FC] pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#36338B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#36338B]/20 dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-[#161622]"
             />
           </div>
           <div className="inline-flex h-12 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-700 dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 shrink-0">

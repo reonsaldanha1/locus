@@ -127,7 +127,11 @@ export function Step3Discovery({
   };
 
   return (
-    <section className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
+    <section
+      className={`mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 ${
+        compareIds.length > 0 ? 'pb-24' : ''
+      }`}
+    >
       {/* Top Campus Context & Search Toolbar */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#0a0a0f]">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -174,7 +178,7 @@ export function Step3Discovery({
                 }
                 placeholder="Search PG, street, or gate..."
                 aria-label="Search PG or neighborhood"
-                className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8F9FC] pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#36338B] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8F9FC] pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#36338B] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-[#161622]"
               />
             </div>
 
@@ -209,7 +213,7 @@ export function Step3Discovery({
         </div>
 
         {/* Quick Preference Bar (Profile Match, Price, Distance, Amenities) */}
-        <div className="mt-3 flex items-center gap-2 overflow-x-auto border-t border-slate-100 pt-3 pb-1 dark:border-white/10 sm:flex-wrap sm:overflow-visible sm:pb-0">
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 dark:border-white/10">
           <MagneticButton
             type="button"
             onClick={() =>
@@ -239,7 +243,7 @@ export function Step3Discovery({
             onChange={(e) =>
               onChangePreferences({ ...preferences, maxRent: Number(e.target.value) })
             }
-            className="h-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-0 text-xs font-semibold leading-none text-slate-700 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:focus:border-indigo-400 cursor-pointer"
+            className="h-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold leading-snug text-slate-700 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:focus:border-indigo-400 cursor-pointer"
           >
             <option value={9500}>Up to ₹9,500/mo</option>
             <option value={12000}>Up to ₹12,000/mo</option>
@@ -261,7 +265,7 @@ export function Step3Discovery({
                 maxDistanceMeters: e.target.value === 'any' ? null : Number(e.target.value),
               })
             }
-            className="h-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-0 text-xs font-semibold leading-none text-slate-700 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:focus:border-indigo-400 cursor-pointer"
+            className="h-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold leading-snug text-slate-700 focus:border-[#36338B] focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-slate-200 dark:focus:border-indigo-400 cursor-pointer"
           >
             <option value="any">Any Distance</option>
             <option value="500">≤ 500m (5 min walk)</option>
@@ -443,7 +447,7 @@ export function Step3Discovery({
 
       {/* Floating Comparison Bar (when >= 1 PG selected) */}
       {compareIds.length > 0 && (
-        <div className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-2xl border border-slate-800 bg-[#181548] px-4 py-3 text-white shadow-xl">
+        <div className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-2xl border border-slate-800 bg-[#181548] px-4 py-3 text-white shadow-xl dark:border-indigo-400/30 dark:bg-[#0a0a0f]">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 text-xs sm:text-sm">
               <Scale className="h-4 w-4 text-indigo-300 shrink-0" aria-hidden="true" />

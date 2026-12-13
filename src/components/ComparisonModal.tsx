@@ -49,13 +49,13 @@ export function ComparisonModal({
       aria-modal="true"
       aria-labelledby="compare-modal-title"
     >
-      <div className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 sm:px-6">
-          <div>
-            <h2 id="compare-modal-title" className="text-lg font-bold text-slate-900">
+      <div className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-[#0a0a0f] dark:border dark:border-white/15">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-6 sm:py-4 dark:border-white/10">
+          <div className="min-w-0">
+            <h2 id="compare-modal-title" className="truncate text-base sm:text-lg font-bold text-slate-900 dark:text-white">
               Side-by-Side Residence Comparison
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Compare monthly pricing, walking distance, safety audit scores, and amenities
             </p>
           </div>
@@ -63,39 +63,39 @@ export function ComparisonModal({
             type="button"
             onClick={onClose}
             aria-label="Close comparison"
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer dark:border-white/15 dark:bg-[#12121a] dark:text-slate-300 dark:hover:bg-white/5"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-auto p-5 sm:p-6">
+        <div className="flex-1 overflow-auto p-3 sm:p-6">
           {properties.length === 0 ? (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-10 text-center">
-              <p className="text-sm font-semibold text-slate-800">No properties selected yet</p>
-              <p className="mt-1 text-xs text-slate-500">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-10 text-center dark:border-white/15 dark:bg-[#12121a]">
+              <p className="text-sm font-semibold text-slate-800 dark:text-white">No properties selected yet</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Select up to 3 PGs using the Compare button on any listing card.
               </p>
             </div>
           ) : (
-            <div className="min-w-[640px]">
+            <div className="min-w-[460px] sm:min-w-[640px]">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200">
-                    <th className="w-44 py-3 pr-4 align-bottom text-xs font-bold tracking-wide text-slate-500 uppercase">
+                  <tr className="border-b border-slate-200 dark:border-white/10">
+                    <th className="w-28 sm:w-44 py-3 pr-3 sm:pr-4 align-bottom text-xs font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
                       Feature
                     </th>
                     {properties.map((pg) => (
-                      <th key={pg.id} className="min-w-[180px] px-3 pb-4 align-top">
-                        <div className="overflow-hidden rounded-xl border border-slate-200 bg-[#F8F9FC] p-3">
+                      <th key={pg.id} className="min-w-[155px] sm:min-w-[180px] px-2 sm:px-3 pb-4 align-top">
+                        <div className="overflow-hidden rounded-xl border border-slate-200 bg-[#F8F9FC] p-2.5 sm:p-3 dark:border-white/15 dark:bg-[#12121a]">
                           <div className="flex items-start justify-between gap-2">
                             <span
                               className={`text-xs ${
                                 pg.verificationTier === 'college_owned'
-                                  ? 'font-bold text-[#36338B]'
+                                  ? 'font-bold text-[#36338B] dark:text-indigo-400'
                                   : pg.verificationTier === 'college_verified'
-                                    ? 'font-bold text-emerald-800'
-                                    : 'font-semibold text-slate-600'
+                                    ? 'font-bold text-emerald-800 dark:text-emerald-400'
+                                    : 'font-semibold text-slate-600 dark:text-slate-400'
                               }`}
                             >
                               {VERIFICATION_TIER_LABELS[pg.verificationTier]}
@@ -104,36 +104,36 @@ export function ComparisonModal({
                               type="button"
                               onClick={() => onRemoveProperty(pg.id)}
                               aria-label={`Remove ${pg.name} from comparison`}
-                              className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                              className="text-slate-400 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400 cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
-                          <p className="mt-1 text-sm font-bold text-slate-900">{pg.name}</p>
-                          <p className="text-xs font-normal text-slate-500">{pg.neighborhood}</p>
+                          <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{pg.name}</p>
+                          <p className="text-xs font-normal text-slate-500 dark:text-slate-400">{pg.neighborhood}</p>
                         </div>
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-white/10">
                   <tr>
-                    <td className="py-3 pr-4 text-xs font-semibold text-slate-600">
+                    <td className="py-3 pr-3 sm:pr-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
                       Starting Monthly Rent
                     </td>
                     {properties.map((pg) => (
-                      <td key={pg.id} className="px-3 py-3 font-mono font-bold tabular-nums">
+                      <td key={pg.id} className="px-2 sm:px-3 py-3 font-mono font-bold tabular-nums">
                         <span
                           className={
                             pg.startingRent === lowestRent
-                              ? 'text-emerald-700'
-                              : 'text-slate-900'
+                              ? 'text-emerald-700 dark:text-emerald-400'
+                              : 'text-slate-900 dark:text-white'
                           }
                         >
                           {formatINR(pg.startingRent)}/mo
                         </span>
                         {pg.startingRent === lowestRent && properties.length > 1 && (
-                          <span className="ml-2 font-sans text-[11px] font-semibold text-emerald-700">
+                          <span className="ml-2 font-sans text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                             Best Value
                           </span>
                         )}
@@ -142,47 +142,47 @@ export function ComparisonModal({
                   </tr>
 
                   <tr>
-                    <td className="py-3 pr-4 text-xs font-semibold text-slate-600">
+                    <td className="py-3 pr-3 sm:pr-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
                       Refundable Deposit
                     </td>
                     {properties.map((pg) => (
-                      <td key={pg.id} className="px-3 py-3 font-mono text-slate-700 tabular-nums">
+                      <td key={pg.id} className="px-2 sm:px-3 py-3 font-mono text-xs sm:text-sm text-slate-700 tabular-nums dark:text-slate-300">
                         {formatINR(pg.deposit)} · ₹0 Brokerage
                       </td>
                     ))}
                   </tr>
 
                   <tr>
-                    <td className="py-3 pr-4 text-xs font-semibold text-slate-600">
+                    <td className="py-3 pr-3 sm:pr-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
                       Distance to Campus
                     </td>
                     {properties.map((pg) => (
-                      <td key={pg.id} className="px-3 py-3 text-xs tabular-nums">
+                      <td key={pg.id} className="px-2 sm:px-3 py-3 text-xs tabular-nums">
                         <span
                           className={`font-semibold ${
                             pg.distanceMeters === closestDistance
-                              ? 'text-[#36338B]'
-                              : 'text-slate-800'
+                              ? 'text-[#36338B] dark:text-indigo-400'
+                              : 'text-slate-800 dark:text-slate-200'
                           }`}
                         >
                           {pg.distanceMeters}m ({pg.walkMinutes} min walk)
                         </span>
-                        <p className="text-slate-500">{pg.gateLabel}</p>
+                        <p className="text-slate-500 dark:text-slate-400">{pg.gateLabel}</p>
                       </td>
                     ))}
                   </tr>
 
                   <tr>
-                    <td className="py-3 pr-4 text-xs font-semibold text-slate-600">
+                    <td className="py-3 pr-3 sm:pr-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
                       Campus Audit Score
                     </td>
                     {properties.map((pg) => (
-                      <td key={pg.id} className="px-3 py-3 text-xs font-semibold tabular-nums">
+                      <td key={pg.id} className="px-2 sm:px-3 py-3 text-xs font-semibold tabular-nums">
                         <span
                           className={`inline-flex items-center gap-1 ${
                             pg.auditScore === highestAudit
-                              ? 'text-emerald-700'
-                              : 'text-slate-800'
+                              ? 'text-emerald-700 dark:text-emerald-400'
+                              : 'text-slate-800 dark:text-slate-200'
                           }`}
                         >
                           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -193,31 +193,31 @@ export function ComparisonModal({
                   </tr>
 
                   <tr>
-                    <td className="py-3 pr-4 text-xs font-semibold text-slate-600">
+                    <td className="py-3 pr-3 sm:pr-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
                       Sharing Options
                     </td>
                     {properties.map((pg) => (
-                      <td key={pg.id} className="px-3 py-3 text-xs text-slate-700">
+                      <td key={pg.id} className="px-2 sm:px-3 py-3 text-xs text-slate-700 dark:text-slate-300">
                         {pg.roomOptions.map((r) => r.sharing).join(' · ')}
                       </td>
                     ))}
                   </tr>
 
                   <tr>
-                    <td className="py-3 pr-4 text-xs font-semibold text-slate-600">
+                    <td className="py-3 pr-3 sm:pr-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
                       Food &amp; Mess Policy
                     </td>
                     {properties.map((pg) => (
-                      <td key={pg.id} className="px-3 py-3 text-xs text-slate-700">
+                      <td key={pg.id} className="px-2 sm:px-3 py-3 text-xs text-slate-700 dark:text-slate-300">
                         {pg.foodPolicy.map((f) => FOOD_POLICY_LABELS[f]).join(', ')}
                       </td>
                     ))}
                   </tr>
 
                   <tr>
-                    <td className="py-3 pr-4 text-xs font-semibold text-slate-600">Curfew Policy</td>
+                    <td className="py-3 pr-3 sm:pr-4 text-xs font-semibold text-slate-600 dark:text-slate-300">Curfew Policy</td>
                     {properties.map((pg) => (
-                      <td key={pg.id} className="px-3 py-3 text-xs text-slate-700">
+                      <td key={pg.id} className="px-2 sm:px-3 py-3 text-xs text-slate-700 dark:text-slate-300">
                         {pg.curfewPolicy}
                       </td>
                     ))}
@@ -225,20 +225,20 @@ export function ComparisonModal({
 
                   {COMPARE_AMENITIES.map((amenity) => (
                     <tr key={amenity}>
-                      <td className="py-2.5 pr-4 text-xs font-medium text-slate-600">
+                      <td className="py-2.5 pr-3 sm:pr-4 text-xs font-medium text-slate-600 dark:text-slate-300">
                         {AMENITY_LABELS[amenity]}
                       </td>
                       {properties.map((pg) => {
                         const included = pg.amenities.includes(amenity);
                         return (
-                          <td key={pg.id} className="px-3 py-2.5 text-xs">
+                          <td key={pg.id} className="px-2 sm:px-3 py-2.5 text-xs">
                             {included ? (
-                              <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                              <span className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400">
                                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                                 Included
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-slate-400">
+                              <span className="inline-flex items-center gap-1 text-slate-400 dark:text-slate-500">
                                 <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                                 Not listed
                               </span>
@@ -250,13 +250,13 @@ export function ComparisonModal({
                   ))}
 
                   <tr>
-                    <td className="pt-4 pr-4" />
+                    <td className="pt-4 pr-3 sm:pr-4" />
                     {properties.map((pg) => (
-                      <td key={pg.id} className="px-3 pt-4">
+                      <td key={pg.id} className="px-2 sm:px-3 pt-4">
                         <button
                           type="button"
                           onClick={() => onBookProperty(pg)}
-                          className="h-10 w-full rounded-xl bg-[#36338B] px-4 text-xs font-semibold text-white hover:bg-[#29266E] transition-colors cursor-pointer"
+                          className="h-10 w-full rounded-xl bg-[#36338B] px-3 sm:px-4 text-xs font-semibold text-white hover:bg-[#29266E] transition-colors cursor-pointer dark:bg-indigo-600 dark:hover:bg-indigo-500"
                         >
                           Book {pg.name.split(' ')[0]}
                         </button>

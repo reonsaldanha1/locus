@@ -376,7 +376,7 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                   id="student-course"
                   value={profile.course ?? ''}
                   onChange={(e) => onChange({ ...profile, course: e.target.value })}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20 dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:focus:border-indigo-400"
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm leading-normal text-slate-900 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20 dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:focus:border-indigo-400"
                 >
                   <option value="">Select your course...</option>
                   {COURSE_GROUPS.map((group) => (
@@ -577,7 +577,7 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
                   onChange={(e) =>
                     onChange({ ...profile, targetBudget: e.target.value as BudgetTier })
                   }
-                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20 dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:focus:border-indigo-400"
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm leading-normal text-slate-900 focus:border-[#36338B] focus:outline-none focus:ring-2 focus:ring-[#36338B]/20 dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:focus:border-indigo-400"
                 >
                   {BUDGET_TIERS.map((tier) => (
                     <option key={tier} value={tier}>

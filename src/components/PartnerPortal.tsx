@@ -429,11 +429,11 @@ export function PartnerPortal({
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#181548] text-white dark:bg-indigo-600">
                 <Building2 className="h-4 w-4" aria-hidden="true" />
               </span>
-              <span className="text-lg font-extrabold tracking-tight text-[#181548] dark:text-white">
+              <span className="text-base font-extrabold tracking-tight text-[#181548] dark:text-white sm:text-lg whitespace-nowrap">
                 LOCUS Partner
               </span>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={onToggleTheme}
@@ -445,10 +445,11 @@ export function PartnerPortal({
               <button
                 type="button"
                 onClick={onExitPortal}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-black dark:text-slate-200 dark:hover:bg-white/5 cursor-pointer"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-black dark:text-slate-200 dark:hover:bg-white/5 cursor-pointer whitespace-nowrap"
               >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                Back to Student App
+                <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">Back to Student App</span>
+                <span className="sm:hidden">Student App</span>
               </button>
             </div>
           </div>
@@ -941,7 +942,7 @@ export function PartnerPortal({
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search PGs..."
                       aria-label="Search verification queue"
-                      className="h-9 w-full rounded-lg border border-slate-200 bg-[#F8F9FC] pl-8 pr-3 text-xs focus:border-[#36338B] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
+                      className="h-9 w-full rounded-lg border border-slate-200 bg-[#F8F9FC] pl-8 pr-3 text-xs focus:border-[#36338B] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#12121a] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-[#161622]"
                     />
                   </div>
                 </div>

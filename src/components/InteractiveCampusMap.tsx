@@ -113,7 +113,7 @@ export function InteractiveCampusMap({
   return (
     <div
       data-testid="interactive-campus-map"
-      className="relative flex h-[440px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-[#EEF2F6] dark:border-white/10 dark:bg-[#050509] select-none lg:h-[calc(100vh-225px)] lg:min-h-[540px]"
+      className="relative flex h-[480px] sm:h-[460px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-[#EEF2F6] dark:border-white/10 dark:bg-[#050509] select-none lg:h-[calc(100vh-225px)] lg:min-h-[540px]"
     >
       {/* Top Map Header Overlay */}
       <div className="pointer-events-none absolute inset-x-3 top-3 z-30 flex flex-wrap items-start justify-between gap-2">
@@ -296,12 +296,12 @@ export function InteractiveCampusMap({
             1 km · 12 min
           </button>
           {college.streets[0] && (
-            <div className="pointer-events-none absolute left-[6%] top-[28%] z-0 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-[#0a0a0f]/85 dark:text-slate-300 dark:border dark:border-white/10">
+            <div className="hidden sm:block pointer-events-none absolute left-[6%] top-[28%] z-0 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-[#0a0a0f]/85 dark:text-slate-300 dark:border dark:border-white/10">
               {college.streets[0]}
             </div>
           )}
           {college.streets[1] && (
-            <div className="pointer-events-none absolute left-[6%] bottom-[16%] z-0 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-[#0a0a0f]/85 dark:text-slate-300 dark:border dark:border-white/10">
+            <div className="hidden sm:block pointer-events-none absolute left-[6%] bottom-[16%] z-0 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-[#0a0a0f]/85 dark:text-slate-300 dark:border dark:border-white/10">
               {college.streets[1]}
             </div>
           )}
@@ -312,32 +312,32 @@ export function InteractiveCampusMap({
             onClick={() => toggleRingDistance(1200)}
             aria-pressed={maxDistanceMeters === 1200}
             title="Filter PGs near Metro corridor (≤ 1.2 km)"
-            style={{ left: '78%', top: '82%' }}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 z-10 flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-semibold shadow-xs transition-colors cursor-pointer ${
+            style={{ left: '72%', top: '82%' }}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 z-10 flex max-w-[165px] sm:max-w-none items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-semibold shadow-xs transition-colors cursor-pointer ${
               maxDistanceMeters === 1200
                 ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-400 dark:bg-indigo-600'
                 : 'border-slate-200 bg-white/95 text-slate-700 hover:border-[#36338B] dark:border-white/15 dark:bg-[#0a0a0f]/95 dark:text-slate-200 dark:hover:border-indigo-400'
             }`}
           >
             <TrainFront className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span className="whitespace-nowrap">{college.transitLabel.split('(')[0].trim()}</span>
+            <span className="truncate whitespace-nowrap">{college.transitLabel.split('(')[0].trim()}</span>
           </button>
 
           {/* Centerpiece Marker: Worker "You are here" Pin OR College Campus */}
           <div
             style={{ left: '50%', top: '50%' }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center"
+            className="absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center"
           >
             {isWorkerLocationMode ? (
-              <div className="relative flex items-center gap-1.5 rounded-xl border border-emerald-400/60 bg-emerald-700 px-3 py-1.5 text-white shadow-lg">
+              <div className="relative flex items-center gap-1.5 rounded-xl border border-emerald-400/60 bg-emerald-700 px-2.5 py-1 sm:px-3 sm:py-1.5 text-white shadow-lg">
                 <span className="absolute -inset-1 rounded-xl border-2 border-emerald-400/50 animate-ping pointer-events-none" />
-                <LocateFixed className="h-4 w-4 text-emerald-100" aria-hidden="true" />
-                <span className="text-xs font-bold whitespace-nowrap">You are here</span>
+                <LocateFixed className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-100" aria-hidden="true" />
+                <span className="text-[11px] sm:text-xs font-bold whitespace-nowrap">You are here</span>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 rounded-xl border border-[#36338B]/30 bg-[#181548] px-3 py-1.5 text-white shadow-md">
-                <GraduationCap className="h-4 w-4 text-indigo-200" aria-hidden="true" />
-                <span className="text-xs font-bold whitespace-nowrap">
+              <div className="flex items-center gap-1.5 rounded-xl border border-[#36338B]/30 bg-[#181548] px-2.5 py-1 sm:px-3 sm:py-1.5 text-white shadow-md">
+                <GraduationCap className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-indigo-200" aria-hidden="true" />
+                <span className="text-[11px] sm:text-xs font-bold whitespace-nowrap">
                   {college.code} Campus
                 </span>
               </div>
@@ -356,7 +356,7 @@ export function InteractiveCampusMap({
                 onClick={() => onSelectGate(isGateActive ? 'all' : gate.id)}
                 style={{ left: `${leftPct}%`, top: `${topPct}%` }}
                 title={`Filter near ${gate.label}`}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 z-10 inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`absolute -translate-x-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-0.5 sm:gap-1 rounded-md border px-1 sm:px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   isGateActive
                     ? 'border-[#36338B] bg-[#36338B] text-white dark:border-indigo-400 dark:bg-indigo-600'
                     : 'border-slate-300 bg-white/95 text-slate-700 hover:border-[#36338B] dark:border-white/15 dark:bg-[#0a0a0f]/95 dark:text-slate-200 dark:hover:border-indigo-400'
@@ -384,7 +384,7 @@ export function InteractiveCampusMap({
                 aria-label={`${pg.name}, ${formatINR(displayedRent)} per month, ${pg.distanceMeters} meters from campus`}
                 aria-pressed={isSelected}
                 style={{ left: `${leftPct}%`, top: `${topPct}%` }}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-lg border px-2.5 py-1 text-xs font-bold tabular-nums transition-all cursor-pointer whitespace-nowrap ${getPinStyles(
+                className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-lg border px-2 py-0.5 sm:px-2.5 sm:py-1 text-[11px] sm:text-xs font-bold tabular-nums transition-all cursor-pointer whitespace-nowrap ${getPinStyles(
                   pg,
                   isSelected,
                   isHovered,
