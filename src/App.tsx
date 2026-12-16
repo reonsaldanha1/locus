@@ -51,6 +51,10 @@ function readInitialMode(): { portal: 'student' | 'partner'; tab: StudentNavTab 
     return { portal: 'student', tab: 'discover' };
   }
   try {
+    const isSignedInSession = localStorage.getItem('locus_clerk_was_signed_in') === '1';
+    if (!isSignedInSession) {
+      return { portal: 'student', tab: 'step1' };
+    }
     const setupDone = localStorage.getItem('locus_setup_completed') === '1';
     const savedTab = localStorage.getItem('locus_active_tab') as StudentNavTab | null;
     if (setupDone && savedTab !== 'bookings') {
