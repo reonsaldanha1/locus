@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { ComparisonModal } from './components/ComparisonModal';
+import { ClerkProfileSync, isClerkEnabled } from './components/ClerkAuthControls';
 import { MyBookingsView } from './components/MyBookingsView';
 import { Navbar, type StudentNavTab } from './components/Navbar';
 import { PartnerPortal } from './components/PartnerPortal';
@@ -356,6 +357,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F8F9FC] text-slate-900 dark:bg-black dark:text-slate-100">
+      {isClerkEnabled && <ClerkProfileSync onSyncUser={setStudentProfile} />}
       <Navbar
         activeTab={activeTab}
         onNavigate={setActiveTab}

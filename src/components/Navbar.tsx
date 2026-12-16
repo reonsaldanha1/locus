@@ -1,6 +1,7 @@
 import { Building2, Compass, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react';
 import { useState } from 'react';
 import type { OccupantRole } from '../types/locus';
+import { ClerkNavbarAuth } from './ClerkAuthControls';
 import { MagneticButton } from './MagneticButton';
 
 export type StudentNavTab = 'step1' | 'step2' | 'discover' | 'bookings';
@@ -102,8 +103,9 @@ export function Navbar({
           })}
         </nav>
 
-        {/* Zone 3: Theme Toggle + Partner Portal + Mobile Menu Trigger */}
+        {/* Zone 3: Theme Toggle + Google Auth + Partner Portal + Mobile Menu Trigger */}
         <div className="flex items-center gap-2.5 shrink-0">
+          <ClerkNavbarAuth />
           <MagneticButton
             type="button"
             onClick={onToggleTheme}

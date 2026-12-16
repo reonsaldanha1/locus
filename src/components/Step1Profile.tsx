@@ -24,6 +24,7 @@ import type {
   StudentProfile,
 } from '../types/locus';
 import { validateStep1Profile } from '../utils/housingLogic';
+import { ClerkProfileQuickSignIn, isClerkEnabled } from './ClerkAuthControls';
 import { MagneticButton } from './MagneticButton';
 
 interface Step1ProfileProps {
@@ -280,6 +281,7 @@ export function Step1Profile({ profile, onChange, onContinue }: Step1ProfileProp
               Help us tailor verified PG and hostel recommendations to your budget and move-in
               timeline.
             </p>
+            {isClerkEnabled && <ClerkProfileQuickSignIn />}
           </div>
 
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
