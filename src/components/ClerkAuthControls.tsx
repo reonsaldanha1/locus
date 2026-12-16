@@ -1,4 +1,4 @@
-import { SignInButton, SignedIn, SignedOut, UserButton, useUser } from '@clerk/clerk-react';
+import { Show, SignInButton, UserButton, useUser } from '@clerk/react';
 import { CheckCircle2 } from 'lucide-react';
 import { useEffect } from 'react';
 import type { StudentProfile } from '../types/locus';
@@ -78,7 +78,7 @@ export function ClerkNavbarAuth() {
 
   return (
     <div className="flex items-center">
-      <SignedOut>
+      <Show when="signed-out">
         <SignInButton mode="modal">
           <MagneticButton
             type="button"
@@ -88,8 +88,8 @@ export function ClerkNavbarAuth() {
             <span>Sign in</span>
           </MagneticButton>
         </SignInButton>
-      </SignedOut>
-      <SignedIn>
+      </Show>
+      <Show when="signed-in">
         <UserButton
           appearance={{
             elements: {
@@ -97,7 +97,7 @@ export function ClerkNavbarAuth() {
             },
           }}
         />
-      </SignedIn>
+      </Show>
     </div>
   );
 }
@@ -112,7 +112,7 @@ export function ClerkProfileQuickSignIn() {
 
   return (
     <div className="mt-4">
-      <SignedOut>
+      <Show when="signed-out">
         <SignInButton mode="modal">
           <MagneticButton
             type="button"
@@ -122,8 +122,8 @@ export function ClerkProfileQuickSignIn() {
             <span>Continue with Google to auto-fill profile</span>
           </MagneticButton>
         </SignInButton>
-      </SignedOut>
-      <SignedIn>
+      </Show>
+      <Show when="signed-in">
         <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
           <span className="inline-flex items-center gap-2 font-medium truncate">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
@@ -132,7 +132,7 @@ export function ClerkProfileQuickSignIn() {
             </span>
           </span>
         </div>
-      </SignedIn>
+      </Show>
     </div>
   );
 }
