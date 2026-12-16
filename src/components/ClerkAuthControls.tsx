@@ -66,6 +66,7 @@ interface ClerkProfileSyncProps {
   setupCompleted: boolean;
   onHydrateSavedState: (data: SavedLocusUserData) => void;
   onSyncIdentity: (name: string, email: string) => void;
+  onSignOutReset: () => void;
   onNavigate: (tab: StudentNavTab) => void;
 }
 
@@ -82,20 +83,42 @@ export function ClerkProfileSync({
   setupCompleted,
   onHydrateSavedState,
   onSyncIdentity,
+  onSignOutReset,
   onNavigate,
 }: ClerkProfileSyncProps) {
   const { isLoaded, isSignedIn, user } = useUser();
   const hydratedUserIdRef = useRef<string | null>(null);
+  const wasSignedInRef = useRef<boolean>(false);
   const lastSavedSignatureRef = useRef<string>('');
 
-  // Hydrate once per signed-in user session
+  // Hydrate once per signed-in user session, and reset profile on sign-out
   useEffect(() => {
     if (!isLoaded) return;
 
     if (!isSignedIn || !user) {
+      let hadSession = wasSignedInRef.current;
+      try {
+        if (localStorage.getItem('locus_clerk_was_signed_in') === '1') {
+          hadSession = true;
+          localStorage.removeItem('locus_clerk_was_signed_in');
+        }
+      } catch {
+        // ignore
+      }
+      wasSignedInRef.current = false;
       hydratedUserIdRef.current = null;
       lastSavedSignatureRef.current = '';
+      if (hadSession) {
+        onSignOutReset();
+      }
       return;
+    }
+
+    wasSignedInRef.current = true;
+    try {
+      localStorage.setItem('locus_clerk_was_signed_in', '1');
+    } catch {
+      // ignore
     }
 
     if (hydratedUserIdRef.current === user.id) return;
@@ -134,7 +157,7 @@ export function ClerkProfileSync({
     if (clerkName || clerkEmail) {
       onSyncIdentity(clerkName, clerkEmail);
     }
-  }, [isLoaded, isSignedIn, user, onHydrateSavedState, onSyncIdentity, onNavigate]);
+  }, [isLoaded, isSignedIn, user, onHydrateSavedState, onSyncIdentity, onSignOutReset, onNavigate]);
 
   // Persist profile + college + setupCompleted to Clerk unsafeMetadata (debounced) & localStorage
   useEffect(() => {

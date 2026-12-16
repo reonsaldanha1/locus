@@ -409,6 +409,27 @@ export default function App() {
     );
   }
 
+  const handleSignOutReset = useCallback(() => {
+    setStudentProfile(INITIAL_PROFILE);
+    setSelectedCollegeId('msrit');
+    setUserLocation(null);
+    setSetupCompleted(false);
+    setSavedIds([]);
+    setCompareIds([]);
+    setPreferences(createDefaultFilters(computeBudgetMaxRent(INITIAL_PROFILE.targetBudget)));
+    setActiveTab('step1');
+    try {
+      localStorage.removeItem('locus_student_profile');
+      localStorage.removeItem('locus_selected_college');
+      localStorage.removeItem('locus_user_location');
+      localStorage.removeItem('locus_setup_completed');
+      localStorage.removeItem('locus_saved_ids');
+      localStorage.setItem('locus_active_tab', 'step1');
+    } catch {
+      // ignore
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#F8F9FC] text-slate-900 dark:bg-black dark:text-slate-100">
       {isClerkEnabled && (
@@ -419,6 +440,7 @@ export default function App() {
           setupCompleted={setupCompleted}
           onHydrateSavedState={handleHydrateSavedState}
           onSyncIdentity={handleSyncIdentity}
+          onSignOutReset={handleSignOutReset}
           onNavigate={setActiveTab}
         />
       )}
