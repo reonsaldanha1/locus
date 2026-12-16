@@ -1,6 +1,10 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { ComparisonModal } from './components/ComparisonModal';
-import { ClerkProfileSync, isClerkEnabled } from './components/ClerkAuthControls';
+import {
+  ClerkProfileSync,
+  isClerkEnabled,
+  type SavedLocusUserData,
+} from './components/ClerkAuthControls';
 import { MyBookingsView } from './components/MyBookingsView';
 import { Navbar, type StudentNavTab } from './components/Navbar';
 import { PartnerPortal } from './components/PartnerPortal';
@@ -47,7 +51,11 @@ function readInitialMode(): { portal: 'student' | 'partner'; tab: StudentNavTab 
     return { portal: 'student', tab: 'discover' };
   }
   try {
+    const setupDone = localStorage.getItem('locus_setup_completed') === '1';
     const savedTab = localStorage.getItem('locus_active_tab') as StudentNavTab | null;
+    if (setupDone && savedTab !== 'bookings') {
+      return { portal: 'student', tab: 'discover' };
+    }
     if (savedTab && ['step1', 'step2', 'discover', 'bookings'].includes(savedTab)) {
       return { portal: 'student', tab: savedTab };
     }
@@ -85,6 +93,14 @@ export default function App() {
       return raw ? (JSON.parse(raw) as UserLocation) : null;
     } catch {
       return null;
+    }
+  });
+
+  const [setupCompleted, setSetupCompleted] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('locus_setup_completed') === '1';
+    } catch {
+      return false;
     }
   });
 
@@ -177,10 +193,48 @@ export default function App() {
   useEffect(() => {
     try {
       localStorage.setItem('locus_active_tab', activeTab);
+      if (activeTab === 'discover') {
+        setSetupCompleted(true);
+        localStorage.setItem('locus_setup_completed', '1');
+      }
     } catch {
       // ignore
     }
   }, [activeTab]);
+
+  const handleHydrateSavedState = useCallback((data: SavedLocusUserData) => {
+    const mergedProfile = { ...INITIAL_PROFILE, ...data.profile };
+    setStudentProfile(mergedProfile);
+    if (data.selectedCollegeId) {
+      setSelectedCollegeId(data.selectedCollegeId);
+    }
+    if (data.userLocation !== undefined) {
+      setUserLocation(data.userLocation);
+    }
+    setPreferences((prev) => ({
+      ...prev,
+      maxRent: computeBudgetMaxRent(mergedProfile.targetBudget),
+    }));
+    if (data.setupCompleted) {
+      setSetupCompleted(true);
+      try {
+        localStorage.setItem('locus_setup_completed', '1');
+      } catch {
+        // ignore
+      }
+    }
+  }, []);
+
+  const handleSyncIdentity = useCallback((name: string, email: string) => {
+    setStudentProfile((prev) => {
+      const nextName = prev.fullName.trim() ? prev.fullName : name;
+      const nextEmail = prev.email.trim() ? prev.email : email;
+      if (nextName === prev.fullName && nextEmail === prev.email) {
+        return prev;
+      }
+      return { ...prev, fullName: nextName, email: nextEmail };
+    });
+  }, []);
 
   useEffect(() => {
     try {
@@ -357,7 +411,17 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F8F9FC] text-slate-900 dark:bg-black dark:text-slate-100">
-      {isClerkEnabled && <ClerkProfileSync onSyncUser={setStudentProfile} />}
+      {isClerkEnabled && (
+        <ClerkProfileSync
+          studentProfile={studentProfile}
+          selectedCollegeId={selectedCollegeId}
+          userLocation={userLocation}
+          setupCompleted={setupCompleted}
+          onHydrateSavedState={handleHydrateSavedState}
+          onSyncIdentity={handleSyncIdentity}
+          onNavigate={setActiveTab}
+        />
+      )}
       <Navbar
         activeTab={activeTab}
         onNavigate={setActiveTab}

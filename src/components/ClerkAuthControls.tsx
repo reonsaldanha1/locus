@@ -1,7 +1,8 @@
 import { Show, SignInButton, UserButton, useUser } from '@clerk/react';
 import { CheckCircle2 } from 'lucide-react';
-import { useEffect } from 'react';
-import type { StudentProfile } from '../types/locus';
+import { useEffect, useRef } from 'react';
+import type { StudentProfile, UserLocation } from '../types/locus';
+import type { StudentNavTab } from './Navbar';
 import { MagneticButton } from './MagneticButton';
 
 export const CLERK_PUBLISHABLE_KEY = (
@@ -9,6 +10,31 @@ export const CLERK_PUBLISHABLE_KEY = (
 )?.trim();
 
 export const isClerkEnabled = Boolean(CLERK_PUBLISHABLE_KEY);
+
+export interface SavedLocusUserData {
+  profile: StudentProfile;
+  selectedCollegeId: string;
+  userLocation: UserLocation | null;
+  setupCompleted: boolean;
+  updatedAt: number;
+}
+
+function readLocalUserState(userId: string): SavedLocusUserData | null {
+  try {
+    const raw = localStorage.getItem(`locus_user_state_${userId}`);
+    return raw ? (JSON.parse(raw) as SavedLocusUserData) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalUserState(userId: string, data: SavedLocusUserData) {
+  try {
+    localStorage.setItem(`locus_user_state_${userId}`, JSON.stringify(data));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function GoogleGlyph() {
   return (
@@ -33,39 +59,122 @@ function GoogleGlyph() {
   );
 }
 
+interface ClerkProfileSyncProps {
+  studentProfile: StudentProfile;
+  selectedCollegeId: string;
+  userLocation: UserLocation | null;
+  setupCompleted: boolean;
+  onHydrateSavedState: (data: SavedLocusUserData) => void;
+  onSyncIdentity: (name: string, email: string) => void;
+  onNavigate: (tab: StudentNavTab) => void;
+}
+
 /**
- * Syncs the authenticated Clerk user's name and email into the student profile
- * when those fields are not yet filled in.
+ * 1. On Google sign-in, restores saved profile + selected college/location from Clerk
+ *    unsafeMetadata (or per-user localStorage) and jumps directly to PGs if setup was completed.
+ * 2. Persists any updates to profile, college, location, and setupCompleted back to Clerk
+ *    so returning users skip Profile & College on any device.
  */
 export function ClerkProfileSync({
-  onSyncUser,
-}: {
-  onSyncUser: (updater: (prev: StudentProfile) => StudentProfile) => void;
-}) {
-  const { isSignedIn, user } = useUser();
+  studentProfile,
+  selectedCollegeId,
+  userLocation,
+  setupCompleted,
+  onHydrateSavedState,
+  onSyncIdentity,
+  onNavigate,
+}: ClerkProfileSyncProps) {
+  const { isLoaded, isSignedIn, user } = useUser();
+  const hydratedUserIdRef = useRef<string | null>(null);
+  const lastSavedSignatureRef = useRef<string>('');
 
+  // Hydrate once per signed-in user session
   useEffect(() => {
-    if (!isSignedIn || !user) return;
+    if (!isLoaded) return;
+
+    if (!isSignedIn || !user) {
+      hydratedUserIdRef.current = null;
+      lastSavedSignatureRef.current = '';
+      return;
+    }
+
+    if (hydratedUserIdRef.current === user.id) return;
+    hydratedUserIdRef.current = user.id;
+
+    const remoteMeta = (user.unsafeMetadata?.locus ?? null) as SavedLocusUserData | null;
+    const localMeta = readLocalUserState(user.id);
+
+    // Pick whichever saved record is newer
+    const saved =
+      remoteMeta && localMeta
+        ? (remoteMeta.updatedAt ?? 0) >= (localMeta.updatedAt ?? 0)
+          ? remoteMeta
+          : localMeta
+        : remoteMeta || localMeta;
+
+    if (saved && saved.profile) {
+      lastSavedSignatureRef.current = JSON.stringify({
+        profile: saved.profile,
+        selectedCollegeId: saved.selectedCollegeId,
+        userLocation: saved.userLocation,
+        setupCompleted: saved.setupCompleted,
+      });
+      onHydrateSavedState(saved);
+      if (saved.setupCompleted) {
+        onNavigate('discover');
+      }
+      return;
+    }
+
+    // First-time sign-in: auto-fill empty name & email from Google/Clerk
     const clerkName =
       user.fullName?.trim() ||
       [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
     const clerkEmail = user.primaryEmailAddress?.emailAddress?.trim() || '';
+    if (clerkName || clerkEmail) {
+      onSyncIdentity(clerkName, clerkEmail);
+    }
+  }, [isLoaded, isSignedIn, user, onHydrateSavedState, onSyncIdentity, onNavigate]);
 
-    if (!clerkName && !clerkEmail) return;
+  // Persist profile + college + setupCompleted to Clerk unsafeMetadata (debounced) & localStorage
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn || !user) return;
+    if (hydratedUserIdRef.current !== user.id) return;
 
-    onSyncUser((prev) => {
-      const nextName = prev.fullName.trim() ? prev.fullName : clerkName;
-      const nextEmail = prev.email.trim() ? prev.email : clerkEmail;
-      if (nextName === prev.fullName && nextEmail === prev.email) {
-        return prev;
-      }
-      return {
-        ...prev,
-        fullName: nextName,
-        email: nextEmail,
-      };
-    });
-  }, [isSignedIn, user, onSyncUser]);
+    const coreSnapshot = {
+      profile: studentProfile,
+      selectedCollegeId,
+      userLocation,
+      setupCompleted,
+    };
+    const signature = JSON.stringify(coreSnapshot);
+    if (signature === lastSavedSignatureRef.current) return;
+
+    // Only persist once user has at least a name or completed setup
+    if (!studentProfile.fullName.trim() && !setupCompleted) return;
+
+    const payload: SavedLocusUserData = {
+      ...coreSnapshot,
+      updatedAt: Date.now(),
+    };
+    writeLocalUserState(user.id, payload);
+
+    const timer = window.setTimeout(() => {
+      lastSavedSignatureRef.current = signature;
+      user
+        .update({
+          unsafeMetadata: {
+            ...(user.unsafeMetadata ?? {}),
+            locus: payload,
+          },
+        })
+        .catch(() => {
+          // ignore transient network errors; localStorage already has the latest state
+        });
+    }, 700);
+
+    return () => window.clearTimeout(timer);
+  }, [isLoaded, isSignedIn, user, studentProfile, selectedCollegeId, userLocation, setupCompleted]);
 
   return null;
 }
