@@ -227,6 +227,19 @@ export default function App() {
         // ignore
       }
     }
+    if (Array.isArray(data.bookings)) {
+      setBookings((prev) => {
+        const byId = new Map<string, BookingRequest>();
+        for (const b of data.bookings ?? []) byId.set(b.id, b);
+        for (const b of prev) {
+          if (!byId.has(b.id)) byId.set(b.id, b);
+        }
+        return Array.from(byId.values());
+      });
+    }
+    if (Array.isArray(data.savedIds)) {
+      setSavedIds(data.savedIds);
+    }
   }, []);
 
   const handleSyncIdentity = useCallback((name: string, email: string) => {
@@ -288,8 +301,17 @@ export default function App() {
         }
         if (bookRes.ok && active) {
           const data = await bookRes.json();
-          if (Array.isArray(data.bookings)) {
-            setBookings(data.bookings);
+          if (Array.isArray(data.bookings) && data.bookings.length > 0) {
+            setBookings((prev) => {
+              const seen = new Set(prev.map((b) => b.id));
+              const merged = [...prev];
+              for (const b of data.bookings as BookingRequest[]) {
+                if (!seen.has(b.id)) {
+                  merged.push(b);
+                }
+              }
+              return merged;
+            });
           }
         }
       } catch {
@@ -418,6 +440,7 @@ export default function App() {
     setSelectedCollegeId('msrit');
     setUserLocation(null);
     setSetupCompleted(false);
+    setBookings([]);
     setSavedIds([]);
     setCompareIds([]);
     setPreferences(createDefaultFilters(computeBudgetMaxRent(INITIAL_PROFILE.targetBudget)));
@@ -442,6 +465,8 @@ export default function App() {
           selectedCollegeId={selectedCollegeId}
           userLocation={userLocation}
           setupCompleted={setupCompleted}
+          bookings={bookings}
+          savedIds={savedIds}
           onHydrateSavedState={handleHydrateSavedState}
           onSyncIdentity={handleSyncIdentity}
           onSignOutReset={handleSignOutReset}

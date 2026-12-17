@@ -1,7 +1,7 @@
 import { Show, SignInButton, UserButton, useUser } from '@clerk/react';
 import { CheckCircle2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import type { StudentProfile, UserLocation } from '../types/locus';
+import type { BookingRequest, StudentProfile, UserLocation } from '../types/locus';
 import type { StudentNavTab } from './Navbar';
 import { MagneticButton } from './MagneticButton';
 
@@ -16,6 +16,8 @@ export interface SavedLocusUserData {
   selectedCollegeId: string;
   userLocation: UserLocation | null;
   setupCompleted: boolean;
+  bookings?: BookingRequest[];
+  savedIds?: string[];
   updatedAt: number;
 }
 
@@ -64,6 +66,8 @@ interface ClerkProfileSyncProps {
   selectedCollegeId: string;
   userLocation: UserLocation | null;
   setupCompleted: boolean;
+  bookings: BookingRequest[];
+  savedIds: string[];
   onHydrateSavedState: (data: SavedLocusUserData) => void;
   onSyncIdentity: (name: string, email: string) => void;
   onSignOutReset: () => void;
@@ -81,6 +85,8 @@ export function ClerkProfileSync({
   selectedCollegeId,
   userLocation,
   setupCompleted,
+  bookings,
+  savedIds,
   onHydrateSavedState,
   onSyncIdentity,
   onSignOutReset,
@@ -141,6 +147,8 @@ export function ClerkProfileSync({
         selectedCollegeId: saved.selectedCollegeId,
         userLocation: saved.userLocation,
         setupCompleted: saved.setupCompleted,
+        bookings: saved.bookings ?? [],
+        savedIds: saved.savedIds ?? [],
       });
       onHydrateSavedState(saved);
       if (saved.setupCompleted) {
@@ -169,12 +177,14 @@ export function ClerkProfileSync({
       selectedCollegeId,
       userLocation,
       setupCompleted,
+      bookings: bookings.slice(0, 15),
+      savedIds,
     };
     const signature = JSON.stringify(coreSnapshot);
     if (signature === lastSavedSignatureRef.current) return;
 
-    // Only persist once user has at least a name or completed setup
-    if (!studentProfile.fullName.trim() && !setupCompleted) return;
+    // Only persist once user has at least a name, completed setup, or bookings
+    if (!studentProfile.fullName.trim() && !setupCompleted && bookings.length === 0) return;
 
     const payload: SavedLocusUserData = {
       ...coreSnapshot,
@@ -197,7 +207,17 @@ export function ClerkProfileSync({
     }, 700);
 
     return () => window.clearTimeout(timer);
-  }, [isLoaded, isSignedIn, user, studentProfile, selectedCollegeId, userLocation, setupCompleted]);
+  }, [
+    isLoaded,
+    isSignedIn,
+    user,
+    studentProfile,
+    selectedCollegeId,
+    userLocation,
+    setupCompleted,
+    bookings,
+    savedIds,
+  ]);
 
   return null;
 }
