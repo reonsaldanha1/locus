@@ -108,6 +108,17 @@ export default function App() {
     }
   });
 
+  const [profileSaved, setProfileSaved] = useState<boolean>(() => {
+    try {
+      return (
+        localStorage.getItem('locus_profile_saved') === '1' ||
+        localStorage.getItem('locus_setup_completed') === '1'
+      );
+    } catch {
+      return false;
+    }
+  });
+
   const [preferences, setPreferences] = useState<FilterPreferences>(() =>
     createDefaultFilters(computeBudgetMaxRent(INITIAL_PROFILE.targetBudget)),
   );
@@ -221,8 +232,17 @@ export default function App() {
     }));
     if (data.setupCompleted) {
       setSetupCompleted(true);
+      setProfileSaved(true);
       try {
         localStorage.setItem('locus_setup_completed', '1');
+        localStorage.setItem('locus_profile_saved', '1');
+      } catch {
+        // ignore
+      }
+    } else if (mergedProfile.fullName.trim()) {
+      setProfileSaved(true);
+      try {
+        localStorage.setItem('locus_profile_saved', '1');
       } catch {
         // ignore
       }
@@ -440,6 +460,7 @@ export default function App() {
     setSelectedCollegeId('msrit');
     setUserLocation(null);
     setSetupCompleted(false);
+    setProfileSaved(false);
     setBookings([]);
     setSavedIds([]);
     setCompareIds([]);
@@ -450,12 +471,24 @@ export default function App() {
       localStorage.removeItem('locus_selected_college');
       localStorage.removeItem('locus_user_location');
       localStorage.removeItem('locus_setup_completed');
+      localStorage.removeItem('locus_profile_saved');
       localStorage.removeItem('locus_saved_ids');
       localStorage.setItem('locus_active_tab', 'step1');
     } catch {
       // ignore
     }
   }, []);
+
+  const handleNavigate = useCallback(
+    (tab: StudentNavTab) => {
+      if (!profileSaved && tab !== 'step1') {
+        setActiveTab('step1');
+        return;
+      }
+      setActiveTab(tab);
+    },
+    [profileSaved],
+  );
 
   return (
     <div className="min-h-screen bg-[#F8F9FC] text-slate-900 dark:bg-black dark:text-slate-100">
@@ -475,7 +508,7 @@ export default function App() {
       )}
       <Navbar
         activeTab={activeTab}
-        onNavigate={setActiveTab}
+        onNavigate={handleNavigate}
         onOpenPartnerPortal={openPartnerPortal}
         selectedCollegeCode={selectedCollege.code}
         role={studentProfile.role}
@@ -485,14 +518,21 @@ export default function App() {
         onOpenCompare={() => setCompareModalOpen(true)}
         theme={theme}
         onToggleTheme={toggleTheme}
+        profileSaved={profileSaved}
       />
 
       <main className="pb-20">
-        {activeTab === 'step1' && (
+        {(activeTab === 'step1' || !profileSaved) && (
           <Step1Profile
             profile={studentProfile}
             onChange={setStudentProfile}
             onContinue={() => {
+              setProfileSaved(true);
+              try {
+                localStorage.setItem('locus_profile_saved', '1');
+              } catch {
+                // ignore
+              }
               setPreferences((prev) => ({
                 ...prev,
                 maxRent: computeBudgetMaxRent(studentProfile.targetBudget),
@@ -502,8 +542,9 @@ export default function App() {
           />
         )}
 
-        {(activeTab === 'step2' ||
-          (activeTab === 'discover' && studentProfile.role === 'Worker' && !userLocation)) &&
+        {profileSaved &&
+          (activeTab === 'step2' ||
+            (activeTab === 'discover' && studentProfile.role === 'Worker' && !userLocation)) &&
           (studentProfile.role === 'Worker' ? (
             <Step2WorkerLocation
               userLocation={userLocation}
@@ -530,7 +571,8 @@ export default function App() {
             />
           ))}
 
-        {activeTab === 'discover' &&
+        {profileSaved &&
+          activeTab === 'discover' &&
           !(studentProfile.role === 'Worker' && !userLocation) && (
             <Step3Discovery
               college={selectedCollege}
@@ -551,7 +593,7 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'bookings' && (
+        {profileSaved && activeTab === 'bookings' && (
           <MyBookingsView
             bookings={bookings}
             onCancelBooking={handleCancelBooking}

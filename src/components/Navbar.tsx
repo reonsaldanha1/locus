@@ -1,4 +1,4 @@
-import { Building2, Compass, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react';
+import { Building2, Compass, Lock, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react';
 import { useState } from 'react';
 import type { OccupantRole } from '../types/locus';
 import { ClerkNavbarAuth } from './ClerkAuthControls';
@@ -18,6 +18,7 @@ interface NavbarProps {
   onOpenCompare: () => void;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
+  profileSaved?: boolean;
 }
 
 export function Navbar({
@@ -30,6 +31,7 @@ export function Navbar({
   bookingsCount,
   theme,
   onToggleTheme,
+  profileSaved = true,
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -54,6 +56,7 @@ export function Navbar({
   ];
 
   const handleSelect = (tab: StudentNavTab) => {
+    if (!profileSaved && tab !== 'step1') return;
     onNavigate(tab);
     setMobileMenuOpen(false);
   };
@@ -80,18 +83,24 @@ export function Navbar({
         >
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
+            const isLocked = !profileSaved && item.id !== 'step1';
             return (
               <button
                 key={item.id}
                 type="button"
+                disabled={isLocked}
                 onClick={() => handleSelect(item.id)}
-                className={`relative py-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B] dark:focus-visible:ring-indigo-400 rounded-sm ${
-                  isActive
-                    ? 'text-[#36338B] dark:text-indigo-400 font-semibold'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                title={isLocked ? 'Complete and save your profile first' : undefined}
+                className={`relative inline-flex items-center gap-1.5 py-2 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36338B] dark:focus-visible:ring-indigo-400 rounded-sm ${
+                  isLocked
+                    ? 'text-slate-400 dark:text-slate-600 cursor-not-allowed'
+                    : isActive
+                      ? 'text-[#36338B] dark:text-indigo-400 font-semibold cursor-pointer'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {isLocked && <Lock className="h-3 w-3 opacity-70" aria-hidden="true" />}
                 {isActive && (
                   <span
                     aria-hidden="true"
@@ -147,19 +156,27 @@ export function Navbar({
           <nav aria-label="Mobile student navigation" className="flex flex-col gap-1">
             {navItems.map((item) => {
               const isActive = activeTab === item.id;
+              const isLocked = !profileSaved && item.id !== 'step1';
               return (
                 <button
                   key={item.id}
                   type="button"
+                  disabled={isLocked}
                   onClick={() => handleSelect(item.id)}
                   className={`flex h-11 items-center justify-between rounded-lg px-3 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-[#36338B]/10 text-[#36338B] dark:bg-indigo-500/15 dark:text-indigo-300 font-semibold'
-                      : 'text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5'
+                    isLocked
+                      ? 'text-slate-400 dark:text-slate-600 cursor-not-allowed'
+                      : isActive
+                        ? 'bg-[#36338B]/10 text-[#36338B] dark:bg-indigo-500/15 dark:text-indigo-300 font-semibold'
+                        : 'text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5'
                   }`}
                 >
                   <span>{item.label}</span>
-                  <Compass className="h-4 w-4 opacity-50" aria-hidden="true" />
+                  {isLocked ? (
+                    <Lock className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+                  ) : (
+                    <Compass className="h-4 w-4 opacity-50" aria-hidden="true" />
+                  )}
                 </button>
               );
             })}
